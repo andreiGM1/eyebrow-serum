@@ -2,7 +2,7 @@
 
 import React, { useEffect, useRef } from 'react';
 import Link from 'next/link';
-import { ArrowRight, Minimize2, ChevronDown } from 'lucide-react';
+import { ArrowRight, ChevronDown, CheckCircle2, Star } from 'lucide-react';
 
 export default function EditorialHero() {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -127,10 +127,6 @@ export default function EditorialHero() {
     };
   }, []);
 
-  const handleCollapse = () => {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
-
   const handleScrollToContent = () => {
     if (containerRef.current) {
       const next = containerRef.current.nextElementSibling;
@@ -213,76 +209,88 @@ export default function EditorialHero() {
             </div>
           </div>
 
-          {/* Bottom Bar: Scroll Hint + FILM Indicator */}
-          <div className="flex items-end justify-between w-full">
-            <div className="flex flex-col items-start">
-              <span className="text-[10px] font-mono text-stone-400 uppercase tracking-widest pl-1">
-                ↓ Scroll pentru a deschide
-              </span>
-            </div>
-
-            <div className="text-right">
-              <span className="font-sans font-black text-4xl sm:text-6xl md:text-7xl lg:text-8xl tracking-tighter uppercase text-white leading-[0.85] block scale-y-105 drop-shadow-md">
-                FILM
-              </span>
-              <span className="text-[10px] font-mono text-emerald-400 uppercase tracking-widest flex items-center justify-end gap-1.5 mt-1">
-                <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-                BOTANICAL 4K
-              </span>
-            </div>
+          {/* Bottom Bar: Scroll Hint */}
+          <div className="flex items-end justify-start w-full">
+            <span className="text-[10px] font-mono text-stone-400 uppercase tracking-widest pl-1">
+              ↓ Scroll pentru a deschide
+            </span>
           </div>
         </div>
 
-        {/* ──────── 4. EXPANDED EDITORIAL OVERLAY (Manifesto & Flagship CTA) ──────── */}
+        {/* ──────── 4. EXPANDED EDITORIAL OVERLAY (Flagship Serum Details) ──────── */}
         <div
           ref={expandedOverlayRef}
           className="absolute inset-0 z-30 flex flex-col justify-between p-4 sm:p-8 pt-24 sm:pt-28 pb-8 text-white pointer-events-none"
           style={{ opacity: 0, willChange: 'opacity, transform' }}
         >
-          {/* Top: Editorial Manifesto Box */}
-          <div className="max-w-2xl bg-black/50 backdrop-blur-md p-4 sm:p-6 rounded-2xl border border-white/15 self-start shadow-2xl">
-            <div className="flex items-center justify-between mb-2">
-              <span className="text-[10px] sm:text-xs font-mono uppercase tracking-[0.25em] text-[#8DAFA0] font-bold">
-                SS2026 BOTANICAL BIOLIPID COLLECTION
+          {/* Top-Left: Flagship Serum Details Card */}
+          <div className="max-w-lg bg-black/55 backdrop-blur-md p-4 sm:p-5 rounded-2xl border border-white/15 self-start shadow-2xl space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="text-[10px] sm:text-xs font-mono uppercase tracking-[0.2em] text-emerald-400 font-bold">
+                BESTSELLER • 3 ML / 90 ZILE DE TRATAMENT
               </span>
-              <button
-                onClick={handleCollapse}
-                className="text-stone-300 hover:text-white text-xs font-mono flex items-center gap-1 uppercase tracking-wider p-1 cursor-pointer"
-                title="Restrânge"
-              >
-                <Minimize2 className="w-3.5 h-3.5" />
-                <span className="hidden sm:inline">Restrânge</span>
-              </button>
+              <span className="text-[11px] font-mono text-amber-400 flex items-center gap-1 font-semibold">
+                <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
+                4.96 (142 recenzii)
+              </span>
             </div>
-            <p className="font-sans text-xs sm:text-sm md:text-base leading-relaxed tracking-wide text-stone-100 uppercase font-semibold">
-              COLECȚIA NOASTRĂ BOTANICĂ REVELEAZĂ O NOUĂ REALITATE PENTRU REGENERAREA ȘI DENSITATEA FOLICULARĂ.
-              MINIMALISM PUR, BIO-COMPATIBILITATE TOTALĂ ȘI ZERO HORMONI SINTETICI.
-              EXTRACTE VIRGINE DE RICIN, ROZMARIN BIO-FERMENTAT ȘI ESTERI DE JOJOBA CE RESTRUCTUREAZĂ
-              SPRÂNCENELE, GENELE ȘI PĂRUL ÎN FORMA LOR NATURALĂ PERFECTĂ.
-            </p>
+
+            <div>
+              <h2 className="font-serif font-bold text-lg sm:text-xl text-white">
+                EVERGREEN &amp; ISLE Lash &amp; Brow Growth Serum
+              </h2>
+              <p className="text-xs sm:text-sm leading-relaxed text-stone-200 mt-1">
+                Complex lipidic bioactiv 100% natural, fără prostaglandine sintetice — fortifică rădăcina și reduce căderea firelor cu până la 78%, fără risc de iritații sau hiperpigmentare.
+              </p>
+            </div>
+
+            <div className="grid grid-cols-2 gap-x-3 gap-y-1.5 pt-1 text-[11px] text-stone-200">
+              <div className="flex items-center gap-1.5">
+                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 flex-shrink-0" />
+                <span>Ricin Virgin (85–90% acid ricinoleic)</span>
+              </div>
+              <div className="flex items-center gap-1.5">
+                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 flex-shrink-0" />
+                <span>Rozmarin Mediteranean Bio</span>
+              </div>
+              <div className="flex items-center gap-1.5">
+                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 flex-shrink-0" />
+                <span>Ulei Pur de Jojoba Nerafinat</span>
+              </div>
+              <div className="flex items-center gap-1.5">
+                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 flex-shrink-0" />
+                <span>Vitamina E Activă (Tocopherol)</span>
+              </div>
+            </div>
           </div>
 
           {/* Bottom: Direct Flagship Action Card */}
           <div className="w-full pt-2">
             <div className="p-3 sm:p-4 rounded-xl bg-black/75 backdrop-blur-md border border-white/20 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-2xl">
               <div>
-                <span className="text-[10px] font-mono text-emerald-400 uppercase tracking-widest block font-bold">
-                  Seruri Active • Foliculi Sprâncene
-                </span>
-                <h3 className="font-serif font-bold text-base sm:text-lg text-white">
-                  SER CREȘTERE SPRÂNCENE
-                </h3>
+                <div className="flex items-center gap-2">
+                  <span className="text-[10px] font-mono text-emerald-400 uppercase tracking-widest font-bold">
+                    Formulă 100% Activă • Fără Apă sau Conservanți
+                  </span>
+                </div>
+                <div className="flex items-baseline gap-2.5 mt-0.5">
+                  <h3 className="font-serif font-bold text-base sm:text-lg text-white">
+                    Ser Creștere Sprâncene &amp; Gene (3 ml)
+                  </h3>
+                  <span className="font-mono text-sm font-bold text-emerald-400">195 LEI</span>
+                  <span className="font-mono text-xs text-stone-400 line-through">245 LEI</span>
+                </div>
                 <p className="text-xs text-stone-300 font-sans mt-0.5 line-clamp-1 sm:line-clamp-none">
-                  Activare foliculară în 30 de zile cu ricin virgin presat la rece și rozmarin bio-fermentat.
+                  Aplicare nocturnă precisă pentru regenerarea arcurilor rare și întărirea firului de păr.
                 </p>
               </div>
 
               <div className="flex items-center gap-2.5 flex-shrink-0">
                 <Link
-                  href="/product/evergrow-eyebrow-growth-serum-3ml"
+                  href="/product/mag-evergrow-lash-brow-serum-3ml"
                   className="min-h-[44px] px-5 py-2.5 rounded-lg bg-white hover:bg-stone-100 text-stone-950 font-sans font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 active:scale-95 transition-all shadow-xl cursor-pointer"
                 >
-                  <span>Cumpără Acum</span>
+                  <span>Vezi Serul &amp; Comandă</span>
                   <ArrowRight className="w-4 h-4" />
                 </Link>
 
