@@ -10,6 +10,7 @@ export default function EditorialHero() {
   const maskRef = useRef<HTMLDivElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const initialOverlayRef = useRef<HTMLDivElement>(null);
+  const scrollHintRef = useRef<HTMLDivElement>(null);
   const scrimRef = useRef<HTMLDivElement>(null);
   const expandedOverlayRef = useRef<HTMLDivElement>(null);
 
@@ -55,8 +56,8 @@ export default function EditorialHero() {
 
       const diff = targetProgress.current - currentProgress.current;
 
-      if (Math.abs(diff) > 0.0003) {
-        currentProgress.current += diff * 0.12;
+      if (Math.abs(diff) > 0.0002) {
+        currentProgress.current += diff * 0.06;
       } else {
         currentProgress.current = targetProgress.current;
       }
@@ -66,8 +67,8 @@ export default function EditorialHero() {
       // 1. GPU Scale Calculation:
       // The mask container stays centered in the hero and scales around the center of the eye (50.3%, 72.7%).
       // The video inside counter-scales by (1 / scale) and compensates the eye-to-viewport offset so it stays locked full-screen.
-      const t = Math.min(1, Math.max(0, p / 0.68));
-      const easeT = Math.pow(t, 1.65);
+      const t = Math.min(1, Math.max(0, p / 0.72));
+      const easeT = Math.pow(t, 1.5);
       const scale = 1.0 + easeT * 8.5;
       const invScale = 1 / scale;
 
@@ -75,7 +76,7 @@ export default function EditorialHero() {
         maskRef.current.style.transform = `translate3d(-50%, -50%, 0) scale3d(${scale}, ${scale}, 1)`;
 
         // Remove mask once completely off-screen to save composite pass
-        if (p >= 0.72) {
+        if (p >= 0.76) {
           if (maskRef.current.style.webkitMaskImage !== 'none') {
             maskRef.current.style.webkitMaskImage = 'none';
             maskRef.current.style.maskImage = 'none';
@@ -93,17 +94,34 @@ export default function EditorialHero() {
         videoRef.current.style.transform = `translate3d(-50%, -50%, 0) scale3d(${invScale}, ${invScale}, 1) translate3d(${dx}px, ${dy}px, 0)`;
       }
 
-      // 2. Initial Typography Opacity & Subtle Float-Up (Dissolves between 0 and 0.25)
-      if (initialOverlayRef.current) {
-        const initT = Math.min(1, Math.max(0, p / 0.25));
-        const initOpacity = Math.max(0, 1 - initT);
-        initialOverlayRef.current.style.opacity = String(initOpacity);
-        initialOverlayRef.current.style.transform = `translate3d(0, ${-initT * 30}px, 0)`;
-        initialOverlayRef.current.style.pointerEvents = initOpacity > 0.08 ? 'auto' : 'none';
+      // 2a. Bottom scroll hint fades out smoothly at the start of scroll (0 -> 0.14)
+      if (scrollHintRef.current) {
+        const hintOpacity = Math.max(0, 1 - Math.min(1, p / 0.14));
+        scrollHintRef.current.style.opacity = String(hintOpacity);
       }
 
-      // 3. Dark Scrim & Expanded Editorial Manifesto (Fades in between 0.50 and 0.80)
-      const expT = Math.min(1, Math.max(0, (p - 0.50) / 0.30));
+      // 2b. Centered EVERGREEN Title appears later during the zoom (0.12 -> 0.26) and disappears again (0.38 -> 0.54)
+      if (initialOverlayRef.current) {
+        let titleOpacity = 0;
+        let titleY = 18;
+        if (p >= 0.12 && p < 0.26) {
+          const inT = (p - 0.12) / 0.14;
+          titleOpacity = inT;
+          titleY = (1 - inT) * 18;
+        } else if (p >= 0.26 && p <= 0.38) {
+          titleOpacity = 1;
+          titleY = 0;
+        } else if (p > 0.38 && p <= 0.54) {
+          const outT = (p - 0.38) / 0.16;
+          titleOpacity = 1 - outT;
+          titleY = -outT * 24;
+        }
+        initialOverlayRef.current.style.opacity = String(titleOpacity);
+        initialOverlayRef.current.style.transform = `translate3d(0, ${titleY}px, 0)`;
+      }
+
+      // 3. Dark Scrim & Expanded Flagship Serum Details (Fades in between 0.56 and 0.84)
+      const expT = Math.min(1, Math.max(0, (p - 0.56) / 0.28));
       if (scrimRef.current) {
         scrimRef.current.style.opacity = String(expT);
       }
@@ -140,8 +158,9 @@ export default function EditorialHero() {
 
   return (
     <div
+      id="editorial-hero"
       ref={containerRef}
-      className="relative w-full h-[170dvh] bg-[#071513] text-white select-none"
+      className="relative w-full h-[260dvh] bg-[#071513] text-white select-none"
     >
       <div
         ref={viewportRef}
@@ -191,30 +210,31 @@ export default function EditorialHero() {
           style={{ opacity: 0, willChange: 'opacity' }}
         />
 
-        {/* ──────── 3. INITIAL UNEXPANDED EDITORIAL OVERLAY ──────── */}
+        {/* ──────── 3. DELAYED CENTERED BRAND TITLE (Fades in & out mid-zoom) ──────── */}
         <div
           ref={initialOverlayRef}
-          className="absolute inset-0 z-20 flex flex-col justify-between p-4 sm:p-8 pt-24 sm:pt-28 pb-6 sm:pb-8"
-          style={{ willChange: 'opacity, transform' }}
+          className="absolute inset-0 z-20 flex flex-col items-center justify-center text-center px-4 pointer-events-none"
+          style={{ opacity: 0, willChange: 'opacity, transform' }}
         >
-          {/* Top Brand Title */}
-          <div className="flex flex-col items-start max-w-full">
-            <h1 className="font-sans font-black text-4xl sm:text-6xl md:text-7xl lg:text-8xl tracking-tighter uppercase text-white leading-[0.88] scale-y-105 origin-left drop-shadow-md">
-              EVERGREEN
-            </h1>
-            <div className="flex flex-wrap items-center gap-2 sm:gap-3 mt-2 text-[10px] sm:text-xs font-mono uppercase tracking-[0.25em] text-[#8DAFA0]">
-              <span className="font-bold">BOTANICAL BIOLIPID</span>
-              <span className="opacity-60">•</span>
-              <span>EYEBROWS, LASHES &amp; ROOTS</span>
-            </div>
+          <h1 className="font-sans font-black text-4xl sm:text-6xl md:text-7xl lg:text-8xl tracking-tighter uppercase text-white leading-[0.88] scale-y-105 drop-shadow-[0_6px_28px_rgba(0,0,0,0.75)]">
+            EVERGREEN
+          </h1>
+          <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-3 mt-3 text-[10px] sm:text-xs font-mono uppercase tracking-[0.25em] text-[#A2C2B4] drop-shadow-[0_2px_10px_rgba(0,0,0,0.85)]">
+            <span className="font-bold">BOTANICAL BIOLIPID</span>
+            <span className="opacity-60">•</span>
+            <span>EYEBROWS, LASHES &amp; ROOTS</span>
           </div>
+        </div>
 
-          {/* Bottom Bar: Scroll Hint */}
-          <div className="flex items-end justify-start w-full">
-            <span className="text-[10px] font-mono text-stone-400 uppercase tracking-widest pl-1">
-              ↓ Scroll pentru a deschide
-            </span>
-          </div>
+        {/* Bottom-Left Scroll Hint */}
+        <div
+          ref={scrollHintRef}
+          className="absolute bottom-6 left-4 sm:bottom-8 sm:left-8 z-20 pointer-events-none"
+          style={{ willChange: 'opacity' }}
+        >
+          <span className="text-[10px] font-mono text-stone-400 uppercase tracking-widest">
+            ↓ Scroll pentru a deschide
+          </span>
         </div>
 
         {/* ──────── 4. EXPANDED EDITORIAL OVERLAY (Flagship Serum Details) ──────── */}

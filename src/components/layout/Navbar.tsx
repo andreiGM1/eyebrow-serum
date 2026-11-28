@@ -50,8 +50,9 @@ export default function Navbar() {
       return;
     }
     const handleScroll = () => {
-      // Hero section is 100dvh tall now. When scrolling down past 80px, transition navbar to solid
-      const past = window.scrollY > 80;
+      // Keep header completely transparent while over the dark hero, transitioning when reaching light sections
+      const heroEl = document.getElementById('editorial-hero');
+      const past = heroEl ? heroEl.getBoundingClientRect().bottom <= 110 : window.scrollY > window.innerHeight * 2.4;
       setIsScrolledPastHero((prev) => (prev !== past ? past : prev));
     };
     window.addEventListener('scroll', handleScroll, { passive: true });
@@ -132,10 +133,10 @@ export default function Navbar() {
 
   return (
     <>
-      {/* Top Navbar Wrapper: Fixed & transparent over Hero on homepage, Sticky on other pages */}
+      {/* Top Navbar Wrapper: Always fixed on homepage (no layout jump), Sticky on other pages */}
       <div
         className={
-          isHeroTransparent
+          isHome
             ? 'fixed top-0 left-0 right-0 z-40 transition-all duration-300'
             : 'sticky top-0 z-40 transition-all duration-300'
         }
@@ -149,7 +150,7 @@ export default function Navbar() {
           }}
           className={
             isHeroTransparent
-              ? 'bg-black/35 backdrop-blur-md border-b border-white/10 text-[10px] sm:text-xs py-1.5 sm:py-2 px-3 sm:px-4 text-center text-white font-sans tracking-tight sm:tracking-wider uppercase flex items-center justify-center gap-2 transition-colors cursor-pointer hover:bg-black/50 select-none'
+              ? 'bg-transparent border-b border-white/10 text-[10px] sm:text-xs py-1.5 sm:py-2 px-3 sm:px-4 text-center text-white font-sans tracking-tight sm:tracking-wider uppercase flex items-center justify-center gap-2 transition-colors cursor-pointer hover:bg-black/20 select-none'
               : 'bg-[#1C1714] dark:bg-[#081512] border-b border-stone-800 text-[10px] sm:text-xs py-1.5 sm:py-2 px-3 sm:px-4 text-center text-white font-sans tracking-tight sm:tracking-wider uppercase flex items-center justify-center gap-2 transition-colors cursor-pointer hover:bg-[#28211D] dark:hover:bg-[#0D221D] select-none'
           }
           title="Apasă pentru a deschide oferta Black Friday"
@@ -168,7 +169,7 @@ export default function Navbar() {
         <header
           className={
             isHeroTransparent
-              ? 'bg-black/25 backdrop-blur-md border-b border-white/10 transition-all duration-300 shadow-none'
+              ? 'bg-transparent border-b border-transparent transition-all duration-300 shadow-none'
               : 'bg-white/95 dark:bg-[#071513]/95 backdrop-blur-md border-b border-stone-200 dark:border-teal-500/20 transition-all duration-300 shadow-sm'
           }
         >
