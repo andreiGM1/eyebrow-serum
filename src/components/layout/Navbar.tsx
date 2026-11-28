@@ -140,7 +140,7 @@ export default function Navbar() {
         } z-40 transition-colors duration-500 ease-out ${
           isHeroTransparent
             ? 'bg-[#071513]/75 backdrop-blur-xl backdrop-saturate-150 border-b border-white/[0.06]'
-            : 'bg-white/80 dark:bg-[#071513]/82 backdrop-blur-xl backdrop-saturate-150 border-b border-stone-200/70 dark:border-white/10 shadow-sm'
+            : 'bg-white/80 dark:bg-[#071513]/80 backdrop-blur-xl backdrop-saturate-150 border-b border-stone-200/70 dark:border-white/10 shadow-sm'
         }`}
       >
         {/* Top Notification Bar (Black Friday Marketing Banner) */}
@@ -312,7 +312,7 @@ export default function Navbar() {
                 {theme === 'dark' ? (
                   <Sun className="w-4 h-4 text-amber-300 group-hover:rotate-90 group-hover:scale-110 transition-all duration-300" />
                 ) : (
-                  <Moon className="w-4 h-4 text-white group-hover:-rotate-45 group-hover:scale-110 transition-all duration-300" />
+                  <Moon className={`w-4 h-4 ${isHeroTransparent ? 'text-white' : 'text-teal-800'} group-hover:-rotate-45 group-hover:scale-110 transition-all duration-300`} />
                 )}
               </button>
 
@@ -352,7 +352,7 @@ export default function Navbar() {
                 }
                 aria-label="Coș de cumpărături"
               >
-                <ShoppingBag className="w-5 h-5 sm:w-4 sm:h-4 text-white group-hover:scale-110 transition-transform" />
+                <ShoppingBag className="w-5 h-5 sm:w-4 sm:h-4 group-hover:scale-110 transition-transform" />
                 {totalItemsCount > 0 && (
                   <span className="absolute -top-1 -right-1 bg-emerald-500 text-white text-[10px] font-bold w-5 h-5 rounded-full flex items-center justify-center shadow-lg border border-black animate-bounce">
                     {totalItemsCount}
