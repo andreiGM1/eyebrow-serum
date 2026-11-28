@@ -112,25 +112,25 @@ export default function ProductCard({ product }: ProductCardProps) {
 
           {/* Product Title */}
           <Link href={`/product/${product.slug}`}>
-            <h3 className="font-serif font-semibold text-base text-stone-900 dark:text-zinc-100 group-hover:text-teal-800 dark:group-hover:text-teal-300 transition-colors line-clamp-1">
+            <h3 className="font-serif font-bold text-lg text-stone-900 dark:text-zinc-100 group-hover:text-teal-800 dark:group-hover:text-teal-300 transition-colors line-clamp-2 leading-snug">
               {product.name}
             </h3>
           </Link>
 
           {/* Subtitle / Short Description */}
-          <p className="text-xs text-stone-600 dark:text-zinc-400 mt-1.5 line-clamp-2 leading-relaxed">
+          <p className="text-sm text-stone-600 dark:text-zinc-300 mt-2 line-clamp-2 leading-relaxed">
             {product.short_description}
           </p>
 
-          {/* Active Ingredients Highlights with Feather Pictogram */}
+          {/* Active Ingredients Highlights */}
           {product.active_ingredients && product.active_ingredients.length > 0 && (
-            <div className="mt-3 flex flex-wrap gap-1">
-              {product.active_ingredients.slice(0, 3).map((ing, idx) => (
+            <div className="mt-3 flex flex-wrap gap-1.5">
+              {product.active_ingredients.slice(0, 2).map((ing, idx) => (
                 <span
                   key={idx}
-                  className="text-[9px] px-1.5 py-0.5 rounded bg-teal-800/10 text-teal-950 dark:text-teal-200 border border-teal-700/20 font-mono flex items-center gap-1 font-medium"
+                  className="text-[11px] px-2 py-0.5 rounded-full bg-teal-800/10 text-teal-950 dark:text-teal-200 border border-teal-700/20 flex items-center gap-1 font-medium"
                 >
-                  <Feather className="w-2.5 h-2.5 text-teal-700 dark:text-teal-400" />
+                  <Feather className="w-3 h-3 text-teal-700 dark:text-teal-400" />
                   <span>{ing.name.split('(')[0].trim()}</span>
                 </span>
               ))}

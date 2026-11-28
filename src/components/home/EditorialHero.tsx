@@ -267,42 +267,41 @@ export default function EditorialHero() {
             </p>
           </div>
 
-          {/* Bottom: Direct Flagship Action Card */}
+          {/* Bottom: Apple-style Minimal Flagship Purchase Bar */}
           <div className="w-full pt-2">
-            <div className="p-3 sm:p-4 rounded-xl bg-black/75 backdrop-blur-md border border-white/20 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-2xl">
-              <div>
-                <div className="flex items-center gap-2">
-                  <span className="text-[10px] font-mono text-emerald-400 uppercase tracking-widest font-bold">
-                    Formulă 100% Activă • Fără Apă sau Conservanți
+            <div className="p-4 sm:px-7 sm:py-5 rounded-2xl bg-black/40 backdrop-blur-xl border border-white/15 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-2xl">
+              <div className="space-y-0.5">
+                <div className="flex flex-wrap items-baseline gap-3">
+                  <span className="font-sans font-bold text-2xl sm:text-3xl text-white tracking-tight">
+                    195 LEI
+                  </span>
+                  <span className="font-sans text-sm sm:text-base text-stone-400 line-through">
+                    245 LEI
+                  </span>
+                  <span className="text-sm sm:text-base text-emerald-400 font-medium">
+                    • Cură 90 zile
                   </span>
                 </div>
-                <div className="flex items-baseline gap-2.5 mt-0.5">
-                  <h3 className="font-serif font-bold text-base sm:text-lg text-white">
-                    Ser Creștere Sprâncene &amp; Gene (3 ml)
-                  </h3>
-                  <span className="font-mono text-sm font-bold text-emerald-400">195 LEI</span>
-                  <span className="font-mono text-xs text-stone-400 line-through">245 LEI</span>
-                </div>
-                <p className="text-xs text-stone-300 font-sans mt-0.5 line-clamp-1 sm:line-clamp-none">
-                  Aplicare nocturnă precisă pentru regenerarea arcurilor rare și întărirea firului de păr.
+                <p className="text-sm sm:text-base text-stone-300 font-sans">
+                  Transport gratuit • Garanție 30 zile
                 </p>
               </div>
 
-              <div className="flex items-center gap-2.5 flex-shrink-0">
+              <div className="flex items-center gap-3 flex-shrink-0">
                 <Link
                   href="/product/mag-evergrow-lash-brow-serum-3ml"
-                  className="min-h-[44px] px-5 py-2.5 rounded-lg bg-white hover:bg-stone-100 text-stone-950 font-sans font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 active:scale-95 transition-all shadow-xl cursor-pointer"
+                  className="min-h-[46px] px-6 py-3 rounded-full bg-white hover:bg-stone-100 text-stone-950 font-sans font-semibold text-sm flex items-center justify-center gap-2 active:scale-95 transition-all shadow-xl cursor-pointer"
                 >
-                  <span>Vezi Serul &amp; Comandă</span>
+                  <span>Cumpără acum</span>
                   <ArrowRight className="w-4 h-4" />
                 </Link>
 
                 <button
                   onClick={handleScrollToContent}
-                  className="min-h-[44px] px-4 py-2.5 rounded-lg bg-stone-900/80 hover:bg-stone-800 text-stone-200 border border-white/20 font-sans text-xs uppercase tracking-wider flex items-center justify-center gap-1.5 transition-all cursor-pointer"
+                  className="min-h-[46px] px-5 py-3 rounded-full bg-white/10 hover:bg-white/20 text-white border border-white/20 font-sans font-medium text-sm flex items-center justify-center gap-1.5 transition-all cursor-pointer"
                 >
                   <span>Continuă</span>
-                  <ChevronDown className="w-4 h-4 animate-bounce" />
+                  <ChevronDown className="w-4 h-4" />
                 </button>
               </div>
             </div>
