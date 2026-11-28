@@ -2,7 +2,7 @@
 
 import React, { useEffect, useRef } from 'react';
 import Link from 'next/link';
-import { ArrowRight, ChevronDown, CheckCircle2, Star } from 'lucide-react';
+import { ArrowRight, ChevronDown, Star } from 'lucide-react';
 
 export default function EditorialHero() {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -240,48 +240,31 @@ export default function EditorialHero() {
         {/* ──────── 4. EXPANDED EDITORIAL OVERLAY (Flagship Serum Details) ──────── */}
         <div
           ref={expandedOverlayRef}
-          className="absolute inset-0 z-30 flex flex-col justify-between p-4 sm:p-8 pt-24 sm:pt-28 pb-8 text-white pointer-events-none"
+          className="absolute inset-0 z-30 flex flex-col justify-between p-4 sm:p-8 pt-28 sm:pt-32 pb-6 sm:pb-8 text-white pointer-events-none"
           style={{ opacity: 0, willChange: 'opacity, transform' }}
         >
-          {/* Top-Left: Flagship Serum Details Card */}
-          <div className="max-w-lg bg-black/55 backdrop-blur-md p-4 sm:p-5 rounded-2xl border border-white/15 self-start shadow-2xl space-y-3">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="text-[10px] sm:text-xs font-mono uppercase tracking-[0.2em] text-emerald-400 font-bold">
-                BESTSELLER • 3 ML / 90 ZILE DE TRATAMENT
-              </span>
-              <span className="text-[11px] font-mono text-amber-400 flex items-center gap-1 font-semibold">
+          {/* Top-Left: Apple-inspired Bold Flagship Serum Callout */}
+          <div className="max-w-xl bg-black/30 backdrop-blur-md p-5 sm:p-7 rounded-2xl border border-white/10 self-start shadow-2xl space-y-2.5 sm:space-y-3">
+            <div className="flex flex-wrap items-center gap-3 text-[11px] sm:text-xs font-mono uppercase tracking-[0.2em]">
+              <span className="text-emerald-400 font-bold">SER ACTIV • 3 ML / 90 ZILE</span>
+              <span className="text-white/25">•</span>
+              <span className="text-amber-400 flex items-center gap-1 font-semibold">
                 <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
-                4.96 (142 recenzii)
+                4.96 (142)
               </span>
             </div>
 
-            <div>
-              <h2 className="font-serif font-bold text-lg sm:text-xl text-white">
-                EVERGREEN &amp; ISLE Lash &amp; Brow Growth Serum
-              </h2>
-              <p className="text-xs sm:text-sm leading-relaxed text-stone-200 mt-1">
-                Complex lipidic bioactiv 100% natural, fără prostaglandine sintetice — fortifică rădăcina și reduce căderea firelor cu până la 78%, fără risc de iritații sau hiperpigmentare.
-              </p>
-            </div>
+            <h2 className="font-sans font-bold text-3xl sm:text-4xl md:text-[2.75rem] text-white tracking-tight leading-[1.05]">
+              Lash &amp; Brow Serum.
+            </h2>
 
-            <div className="grid grid-cols-2 gap-x-3 gap-y-1.5 pt-1 text-[11px] text-stone-200">
-              <div className="flex items-center gap-1.5">
-                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 flex-shrink-0" />
-                <span>Ricin Virgin (85–90% acid ricinoleic)</span>
-              </div>
-              <div className="flex items-center gap-1.5">
-                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 flex-shrink-0" />
-                <span>Rozmarin Mediteranean Bio</span>
-              </div>
-              <div className="flex items-center gap-1.5">
-                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 flex-shrink-0" />
-                <span>Ulei Pur de Jojoba Nerafinat</span>
-              </div>
-              <div className="flex items-center gap-1.5">
-                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 flex-shrink-0" />
-                <span>Vitamina E Activă (Tocopherol)</span>
-              </div>
-            </div>
+            <p className="font-sans font-medium text-base sm:text-xl md:text-2xl text-stone-200 tracking-tight leading-snug">
+              Până la 78% mai puțină cădere. 100% botanic, fără prostaglandine.
+            </p>
+
+            <p className="text-xs sm:text-sm text-stone-400 font-normal tracking-wide pt-0.5">
+              Ricin virgin • Rozmarin bio • Jojoba • Vitamina E
+            </p>
           </div>
 
           {/* Bottom: Direct Flagship Action Card */}
