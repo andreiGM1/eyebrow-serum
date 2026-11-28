@@ -3,7 +3,6 @@
 import React from 'react';
 import Link from 'next/link';
 import {
-  Sparkles,
   ShieldCheck,
   Award,
   ArrowRight,
@@ -126,40 +125,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* 3. INNOVATIVE FEATURE CALLOUT: SIMULATOR & TIMELINE */}
-      <section className="py-16 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
-        <div className="relative rounded-3xl bg-gradient-to-r from-[#EFF6F3] via-[#E2EFEA] to-[#EFF6F3] dark:from-obsidian-900 dark:via-teal-950/40 dark:to-obsidian-900 border border-teal-700/30 dark:border-teal-600/40 p-8 sm:p-14 overflow-hidden shadow-2xl transition-colors">
-          <div className="max-w-2xl space-y-5 relative z-10">
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-teal-800/15 border border-teal-700/40 text-teal-950 dark:text-teal-200 text-xs font-mono font-bold shadow-sm">
-              <Sparkles className="w-3.5 h-3.5 text-teal-700 dark:text-teal-400 animate-spin" style={{ animationDuration: '6s' }} />
-              <span>MODUL ORIGINAL • EVALUARE PERSONALIZATĂ</span>
-            </div>
-
-            <h2 className="font-serif text-3xl sm:text-4xl font-bold text-stone-950 dark:text-white leading-tight">
-              BrowGrowth Diagnostics &amp; <br />
-              <span className="teal-gradient-text">Visual Timeline Simulator</span>
-            </h2>
-
-            <p className="text-xs sm:text-sm text-stone-700 dark:text-zinc-300 leading-relaxed font-normal">
-              Fiecare arcadă are un ritm biologic distinct. Prin quiz-ul nostru de diagnostic în 3 pași,
-              obții calculatorul de dozaj exact și simulezi interactiv evoluția pe săptămâni (W2, W4, W8, W12).
-              Adaugi apoi rutina completă recomandată în coș printr-un singur click cu discount automat!
-            </p>
-
-            <div className="pt-2">
-              <Link
-                href="/simulator"
-                className="inline-flex items-center gap-2 px-7 py-3.5 rounded-xl bg-teal-800 hover:bg-teal-700 text-white font-bold text-xs uppercase tracking-wider transition-all duration-200 active:scale-95 shadow-xl shadow-teal-900/25 group"
-              >
-                <span>Pornește Simulatorul Interactiv</span>
-                <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-              </Link>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* 4. FEATURED PRODUCTS (BESTSELLERS) */}
+      {/* 3. FEATURED PRODUCTS (BESTSELLERS) */}
       <section className="py-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
           <div>

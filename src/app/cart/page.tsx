@@ -75,12 +75,6 @@ export default function CartPage() {
               <span>Explorează Catalogul</span>
               <ArrowRight className="w-4 h-4" />
             </Link>
-            <Link
-              href="/simulator"
-              className="min-h-[48px] px-6 py-3 rounded-full bg-stone-100 dark:bg-zinc-800 hover:bg-stone-200 dark:hover:bg-zinc-700 text-stone-800 dark:text-zinc-200 font-semibold text-xs transition-colors inline-flex items-center justify-center border border-stone-200 dark:border-zinc-700 active:scale-95 touch-manipulation"
-            >
-              Recomandare Personalizată (Quiz)
-            </Link>
           </div>
         </div>
       </div>

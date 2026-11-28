@@ -143,14 +143,9 @@ export default function Footer() {
           <div>
             <h4 className="text-xs uppercase tracking-widest text-stone-950 dark:text-white font-mono mb-4 flex items-center gap-1.5 font-bold">
               <Sparkles className="w-3.5 h-3.5 text-teal-600 dark:text-teal-400" />
-              Asistență & Diagnostic
+              Asistență Clienți
             </h4>
             <ul className="space-y-2 text-xs">
-              <li>
-                <Link href="/simulator" className="text-teal-700 dark:text-teal-400 hover:text-teal-800 dark:hover:text-teal-300 transition-colors font-medium">
-                  Simulator Vizual Timeline & Quiz
-                </Link>
-              </li>
               <li>
                 <Link href="/about" className="hover:text-teal-600 dark:hover:text-teal-400 transition-colors">
                   Manifestul Clean Chemistry

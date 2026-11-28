@@ -9,7 +9,6 @@ import {
   ShoppingBag,
   Menu,
   X,
-  Sparkles,
   ChevronDown,
   ShieldCheck,
   User,
@@ -276,19 +275,6 @@ export default function Navbar() {
                 )}
               </div>
 
-              {/* Inovativ: Simulator Creștere Sprâncene */}
-              <Link
-                href="/simulator"
-                className={
-                  isHeroTransparent
-                    ? 'flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white/15 border border-white/25 text-white hover:bg-white/25 transition-all text-xs tracking-wider font-semibold shadow-sm backdrop-blur-sm'
-                    : 'flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-teal-800/10 dark:bg-teal-400/10 border border-teal-700/30 dark:border-teal-400/30 text-teal-900 dark:text-teal-200 hover:bg-teal-800/20 transition-all text-xs tracking-wider font-semibold shadow-sm'
-                }
-              >
-                <Sparkles className="w-3.5 h-3.5 text-teal-300 animate-spin" style={{ animationDuration: '6s' }} />
-                <span>DIAGNOSTIC & SIMULATOR</span>
-              </Link>
-
               <Link
                 href="/about"
                 className={
@@ -523,16 +509,6 @@ export default function Navbar() {
 
             {/* Quick direct links */}
             <div className="mt-3 flex flex-col space-y-2.5">
-              {/* Simulator link */}
-              <Link
-                href="/simulator"
-                onClick={() => setIsMobileMenuOpen(false)}
-                className="flex items-center gap-2.5 p-3 rounded-xl bg-teal-800/10 hover:bg-teal-800/20 border border-teal-800/30 text-teal-900 dark:text-teal-200 font-medium text-xs tracking-wider transition-colors shadow-sm"
-              >
-                <Sparkles className="w-4 h-4 text-teal-700 dark:text-teal-400 animate-spin" style={{ animationDuration: '6s' }} />
-                <span className="font-semibold uppercase">Simulator & Diagnostic Brow</span>
-              </Link>
-
               {/* Direct Cart Button inside drawer for mobile */}
               <button
                 onClick={() => {

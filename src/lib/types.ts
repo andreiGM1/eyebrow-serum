@@ -128,22 +128,3 @@ export interface UserProfile {
   created_at?: string;
 }
 
-export interface DiagnosticQuizAnswers {
-  density: 'sparse' | 'overplucked' | 'asymmetric' | 'thinning';
-  history: 'natural' | 'waxed_often' | 'laminated' | 'microbladed';
-  sensitivity: 'normal' | 'sensitive' | 'very_sensitive';
-  ageGroup: '18-25' | '26-35' | '36-50' | '50+';
-}
-
-export interface DiagnosticRecommendation {
-  recommendedRoutine: string;
-  primaryProductId: string;
-  secondaryProductId?: string;
-  bundleDiscountCode: string;
-  discountPercent: number;
-  dailyFrequency: number;
-  estimatedBottleLifespanDays: number;
-  targetTimelineWeeks: number;
-  customProtocol: string[];
-}
-

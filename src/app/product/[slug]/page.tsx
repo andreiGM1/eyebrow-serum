@@ -718,15 +718,6 @@ export default function ProductDetailPage({ params }: ProductDetailPageProps) {
 
           </div>
 
-          <div className="text-center pt-4">
-            <Link
-              href="/simulator"
-              className="inline-flex items-center gap-2 text-xs font-mono font-bold text-teal-800 dark:text-teal-300 hover:underline uppercase tracking-wider"
-            >
-              <span>Vrei un diagnostic personalizat? Încearcă simulatorul timeline &rarr;</span>
-            </Link>
-          </div>
-
         </div>
       </section>
 
