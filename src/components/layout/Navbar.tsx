@@ -133,13 +133,15 @@ export default function Navbar() {
 
   return (
     <>
-      {/* Top Navbar Wrapper: Always fixed on homepage (no layout jump), Sticky on other pages */}
+      {/* Top Navbar Wrapper: Unified Apple-style frosted glass seamless bar */}
       <div
-        className={
-          isHome
-            ? 'fixed top-0 left-0 right-0 z-40 transition-all duration-300'
-            : 'sticky top-0 z-40 transition-all duration-300'
-        }
+        className={`${
+          isHome ? 'fixed top-0 left-0 right-0' : 'sticky top-0'
+        } z-40 transition-colors duration-500 ease-out ${
+          isHeroTransparent
+            ? 'bg-[#071513]/75 backdrop-blur-xl backdrop-saturate-150 border-b border-white/[0.06]'
+            : 'bg-white/80 dark:bg-[#071513]/82 backdrop-blur-xl backdrop-saturate-150 border-b border-stone-200/70 dark:border-white/10 shadow-sm'
+        }`}
       >
         {/* Top Notification Bar (Black Friday Marketing Banner) */}
         <div
@@ -150,14 +152,14 @@ export default function Navbar() {
           }}
           className={
             isHeroTransparent
-              ? 'bg-transparent border-b border-white/10 text-[10px] sm:text-xs py-1.5 sm:py-2 px-3 sm:px-4 text-center text-white font-sans tracking-tight sm:tracking-wider uppercase flex items-center justify-center gap-2 transition-colors cursor-pointer hover:bg-black/20 select-none'
-              : 'bg-[#1C1714] dark:bg-[#081512] border-b border-stone-800 text-[10px] sm:text-xs py-1.5 sm:py-2 px-3 sm:px-4 text-center text-white font-sans tracking-tight sm:tracking-wider uppercase flex items-center justify-center gap-2 transition-colors cursor-pointer hover:bg-[#28211D] dark:hover:bg-[#0D221D] select-none'
+              ? 'text-[10px] sm:text-xs py-1.5 px-3 sm:px-4 text-center text-white/90 font-sans tracking-tight sm:tracking-wider uppercase flex items-center justify-center gap-2 transition-colors cursor-pointer hover:text-white select-none'
+              : 'bg-[#1C1714]/90 dark:bg-black/25 text-[10px] sm:text-xs py-1.5 px-3 sm:px-4 text-center text-white font-sans tracking-tight sm:tracking-wider uppercase flex items-center justify-center gap-2 transition-colors cursor-pointer hover:bg-[#28211D] dark:hover:bg-black/40 select-none'
           }
           title="Apasă pentru a deschide oferta Black Friday"
         >
           <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping flex-shrink-0" />
           <span className="font-medium truncate sm:whitespace-normal flex items-center gap-2">
-            <span className="px-2 py-0.5 rounded-full bg-[#4A4039] text-stone-200 text-[9px] font-mono font-bold tracking-widest flex-shrink-0">
+            <span className="px-2 py-0.5 rounded-full bg-white/10 text-stone-200 text-[9px] font-mono font-bold tracking-widest flex-shrink-0">
               NEWSLETTER VIP
             </span>
             <span className="inline sm:hidden">50 LEI CADOU + CADOURI GRATUITE &rarr;</span>
@@ -166,14 +168,8 @@ export default function Navbar() {
         </div>
 
         {/* Main Header */}
-        <header
-          className={
-            isHeroTransparent
-              ? 'bg-transparent border-b border-transparent transition-all duration-300 shadow-none'
-              : 'bg-white/95 dark:bg-[#071513]/95 backdrop-blur-md border-b border-stone-200 dark:border-teal-500/20 transition-all duration-300 shadow-sm'
-          }
-        >
-          <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-2 sm:gap-4">
+        <header className="bg-transparent transition-colors duration-500">
+          <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-14 sm:h-16 flex items-center justify-between gap-2 sm:gap-4">
 
             {/* Mobile Menu Button - Accessible 44px+ touch target with instant response */}
             <button
