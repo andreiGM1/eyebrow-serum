@@ -16,14 +16,13 @@ import {
   ArrowRight,
   Sun,
   Moon,
-  Feather,
   Layers,
   Compass,
 } from 'lucide-react';
 import { useCart } from '@/lib/store/cart-context';
 import { useTheme } from '@/lib/store/theme-context';
 import { useAuth } from '@/lib/store/auth-context';
-import { INITIAL_PRODUCTS, INITIAL_CATEGORIES } from '@/lib/data';
+import { INITIAL_PRODUCTS } from '@/lib/data';
 import { Product } from '@/lib/types';
 
 export default function Navbar() {
@@ -230,44 +229,116 @@ export default function Navbar() {
                   <ChevronDown className={`w-3.5 h-3.5 transition-transform duration-200 ${isMegaMenuOpen ? 'rotate-180 text-teal-400' : ''}`} />
                 </Link>
 
-                {/* Mega Menu Dropdown */}
+                {/* Simplified Apple-inspired Catalog Dropdown */}
                 {isMegaMenuOpen && (
-                  <div className="absolute top-full left-1/2 -translate-x-1/2 w-[720px] bg-white dark:bg-obsidian-950 border border-stone-300 dark:border-teal-500/30 rounded-b-2xl shadow-2xl p-6 grid grid-cols-2 gap-4 animate-in fade-in slide-in-from-top-2 duration-200 z-50">
-                    <div className="col-span-2 pb-2 border-b border-stone-200 dark:border-zinc-800 flex items-center justify-between">
-                      <span className="text-xs font-mono uppercase text-teal-700 dark:text-teal-400 tracking-wider flex items-center gap-1.5 font-bold">
-                        <Feather className="w-3.5 h-3.5 text-teal-600 dark:text-teal-400" />
-                        Categoriile Noastre de Excelență Botanică
+                  <div className="absolute top-full left-1/2 -translate-x-1/2 w-[560px] bg-white dark:bg-[#161618] border border-[#D2D2D7] dark:border-white/15 rounded-2xl shadow-2xl p-5 space-y-4 animate-in fade-in slide-in-from-top-2 duration-200 z-50">
+                    {/* Featured 3 ml Flagship Serum */}
+                    <Link
+                      href="/product/mag-evergrow-lash-brow-serum-3ml"
+                      onClick={handleCategoryNavClick}
+                      className="flex items-center justify-between gap-4 p-3.5 rounded-xl bg-[#F5F5F7] dark:bg-[#1C1C1E] border border-[#D2D2D7]/70 dark:border-white/10 hover:border-[#0071E3] transition-all group cursor-pointer"
+                    >
+                      <div className="flex items-center gap-3.5 min-w-0">
+                        <div className="w-12 h-12 relative rounded-xl overflow-hidden bg-white dark:bg-black/40 flex-shrink-0 border border-[#D2D2D7]/60 dark:border-white/10">
+                          <Image
+                            src="/images/mag-evergrow-bottle.png"
+                            alt="Ser Creștere Sprâncene & Gene (3 ml)"
+                            fill
+                            sizes="48px"
+                            className="object-cover scale-[1.06]"
+                          />
+                        </div>
+                        <div className="min-w-0">
+                          <span className="text-[10px] font-semibold uppercase tracking-wider text-[#0071E3] dark:text-[#2997FF] block">
+                            Produs principal • 90 zile
+                          </span>
+                          <div className="text-sm font-sans font-semibold text-[#1D1D1F] dark:text-[#F5F5F7] truncate">
+                            Ser Creștere Sprâncene &amp; Gene (3 ml)
+                          </div>
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-2 flex-shrink-0">
+                        <span className="text-xs font-semibold tabular-nums text-[#1D1D1F] dark:text-[#F5F5F7]">
+                          195 RON
+                        </span>
+                        <ArrowRight className="w-4 h-4 text-[#0071E3] group-hover:translate-x-0.5 transition-transform" />
+                      </div>
+                    </Link>
+
+                    {/* 2 Simple Columns mirroring Catalog */}
+                    <div className="grid grid-cols-2 gap-6 pt-1">
+                      <div className="space-y-2">
+                        <div className="text-[11px] font-semibold uppercase tracking-wider text-[#6E6E73] dark:text-[#A1A1A6]">
+                          Celelalte seruri &amp; cure
+                        </div>
+                        <div className="flex flex-col space-y-1.5 text-sm">
+                          <Link
+                            href="/product/mag-evergrow-night-intensive-elixir-5ml"
+                            onClick={handleCategoryNavClick}
+                            className="text-[#1D1D1F] dark:text-[#F5F5F7] hover:text-[#0071E3] dark:hover:text-[#2997FF] transition-colors py-0.5"
+                          >
+                            Elixir intensiv de noapte (5 ml)
+                          </Link>
+                          <Link
+                            href="/product/mag-evergrow-duo-pack-6-months"
+                            onClick={handleCategoryNavClick}
+                            className="text-[#1D1D1F] dark:text-[#F5F5F7] hover:text-[#0071E3] dark:hover:text-[#2997FF] transition-colors py-0.5"
+                          >
+                            Duo Pack 6 Luni (2 × 3 ml)
+                          </Link>
+                          <Link
+                            href="/product/mag-atelier-regeneration-complete-kit"
+                            onClick={handleCategoryNavClick}
+                            className="text-[#1D1D1F] dark:text-[#F5F5F7] hover:text-[#0071E3] dark:hover:text-[#2997FF] transition-colors py-0.5"
+                          >
+                            Kit Regenerare Completă
+                          </Link>
+                        </div>
+                      </div>
+
+                      <div className="space-y-2">
+                        <div className="text-[11px] font-semibold uppercase tracking-wider text-[#6E6E73] dark:text-[#A1A1A6]">
+                          Produse complementare
+                        </div>
+                        <div className="flex flex-col space-y-1.5 text-sm">
+                          <Link
+                            href="/product/mag-precision-dermaroller-025"
+                            onClick={handleCategoryNavClick}
+                            className="text-[#1D1D1F] dark:text-[#F5F5F7] hover:text-[#0071E3] dark:hover:text-[#2997FF] transition-colors py-0.5"
+                          >
+                            Dermaroller Titan 0.25mm
+                          </Link>
+                          <Link
+                            href="/product/mag-botanical-cleansing-oil-100ml"
+                            onClick={handleCategoryNavClick}
+                            className="text-[#1D1D1F] dark:text-[#F5F5F7] hover:text-[#0071E3] dark:hover:text-[#2997FF] transition-colors py-0.5"
+                          >
+                            Ulei demachiant botanic (100 ml)
+                          </Link>
+                          <Link
+                            href="/product/mag-micellar-gentle-foam-150ml"
+                            onClick={handleCategoryNavClick}
+                            className="text-[#1D1D1F] dark:text-[#F5F5F7] hover:text-[#0071E3] dark:hover:text-[#2997FF] transition-colors py-0.5"
+                          >
+                            Spumă micelară &amp; aplicatoare
+                          </Link>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="pt-3 border-t border-[#D2D2D7] dark:border-white/10 flex items-center justify-between">
+                      <span className="text-xs text-[#6E6E73] dark:text-[#A1A1A6]">
+                        Livrare 24–48h prin curier sau Easybox
                       </span>
                       <Link
                         href="/catalog"
                         onClick={handleCategoryNavClick}
-                        className="text-xs text-stone-700 dark:text-zinc-400 hover:text-teal-700 dark:hover:text-teal-400 flex items-center gap-1 group font-semibold cursor-pointer"
+                        className="text-xs font-medium text-[#0071E3] dark:text-[#2997FF] hover:underline flex items-center gap-1"
                       >
-                        Vezi tot catalogul <ArrowRight className="w-3 h-3 group-hover:translate-x-1 transition-transform" />
+                        <span>Vezi tot catalogul</span>
+                        <ArrowRight className="w-3.5 h-3.5" />
                       </Link>
                     </div>
-
-                    {INITIAL_CATEGORIES.map((cat) => (
-                      <Link
-                        key={cat.id}
-                        href={`/catalog?category=${cat.slug}`}
-                        onClick={handleCategoryNavClick}
-                        className="p-4 rounded-xl border border-stone-200 dark:border-zinc-800 hover:border-teal-700/50 dark:hover:border-teal-400/50 bg-stone-50 dark:bg-obsidian-900 hover:bg-stone-100 dark:hover:bg-zinc-800/80 transition-all flex flex-col justify-between group shadow-sm cursor-pointer"
-                      >
-                        <div>
-                          <div className="text-sm font-serif font-bold text-stone-950 dark:text-zinc-100 group-hover:text-teal-800 dark:group-hover:text-teal-300 transition-colors flex items-center justify-between">
-                            <span>{cat.name}</span>
-                            <span className="text-teal-700 dark:text-teal-400 text-xs opacity-0 group-hover:opacity-100 transition-opacity">&rarr;</span>
-                          </div>
-                          <p className="text-xs text-stone-700 dark:text-zinc-300 mt-1.5 line-clamp-2 leading-relaxed">
-                            {cat.description}
-                          </p>
-                        </div>
-                        <span className="text-[11px] text-teal-800 dark:text-teal-300 font-mono font-semibold mt-3 group-hover:underline">
-                          Explorează categoria &rarr;
-                        </span>
-                      </Link>
-                    ))}
                   </div>
                 )}
               </div>
@@ -543,16 +614,27 @@ export default function Navbar() {
                 </Link>
 
                 <div className="mt-1 pl-3 border-l-2 border-stone-200 dark:border-zinc-800 flex flex-col space-y-1.5">
-                  {INITIAL_CATEGORIES.map((cat) => (
-                    <Link
-                      key={cat.id}
-                      href={`/catalog?category=${cat.slug}`}
-                      onClick={() => setIsMobileMenuOpen(false)}
-                      className="text-xs text-stone-600 dark:text-zinc-400 hover:text-teal-700 dark:hover:text-teal-300 py-1 transition-colors"
-                    >
-                      {cat.name}
-                    </Link>
-                  ))}
+                  <Link
+                    href="/product/mag-evergrow-lash-brow-serum-3ml"
+                    onClick={() => setIsMobileMenuOpen(false)}
+                    className="text-xs font-semibold text-[#0071E3] dark:text-[#2997FF] py-1 transition-colors"
+                  >
+                    Serul Principal 3 ml (195 RON)
+                  </Link>
+                  <Link
+                    href="/catalog?category=seruri-active"
+                    onClick={() => setIsMobileMenuOpen(false)}
+                    className="text-xs text-stone-600 dark:text-zinc-400 hover:text-teal-700 dark:hover:text-teal-300 py-1 transition-colors"
+                  >
+                    Celelalte seruri &amp; cure
+                  </Link>
+                  <Link
+                    href="/catalog?category=aplicatoare-accesorii"
+                    onClick={() => setIsMobileMenuOpen(false)}
+                    className="text-xs text-stone-600 dark:text-zinc-400 hover:text-teal-700 dark:hover:text-teal-300 py-1 transition-colors"
+                  >
+                    Produse complementare
+                  </Link>
                 </div>
               </div>
 
