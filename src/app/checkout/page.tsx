@@ -828,8 +828,8 @@ export default function CheckoutPage() {
           </div>
 
           {/* Right Column: Apple Sticky Order Summary */}
-          <div className="lg:col-span-5">
-            <div className="bg-[#F5F5F7] dark:bg-[#1C1C1E] rounded-2xl p-6 sm:p-7 space-y-6 sticky top-28">
+          <div className="lg:col-span-5 lg:sticky lg:top-28">
+            <div className="bg-[#F5F5F7] dark:bg-[#1C1C1E] rounded-2xl p-6 sm:p-7 space-y-6 lg:max-h-[calc(100vh-8rem)] lg:overflow-y-auto">
               <h2 className="font-sans text-xl font-semibold tracking-tight pb-4 border-b border-[#D2D2D7] dark:border-white/10">
                 Comanda ta ({items.length})
               </h2>
