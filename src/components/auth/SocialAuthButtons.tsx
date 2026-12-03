@@ -29,12 +29,16 @@ export default function SocialAuthButtons({ onSuccess, redirectTo = '/account' }
       const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || '';
       const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || '';
 
-      // Check if external OAuth provider is enabled in Supabase settings
+      // Check if external OAuth provider is enabled in Supabase settings (with fast timeout)
       let isExternalEnabled = false;
       try {
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 2500);
         const settingsRes = await fetch(`${supabaseUrl}/auth/v1/settings`, {
           headers: { apikey: anonKey },
+          signal: controller.signal,
         });
+        clearTimeout(timeoutId);
         if (settingsRes.ok) {
           const settings = await settingsRes.json();
           isExternalEnabled = Boolean(settings?.external?.google);
@@ -153,7 +157,7 @@ export default function SocialAuthButtons({ onSuccess, redirectTo = '/account' }
         type="button"
         onClick={handleGoogleClick}
         disabled={loading}
-        className="group relative w-full flex items-center justify-center gap-3 py-3 px-4 rounded-xl border border-stone-300 dark:border-zinc-700 bg-white dark:bg-zinc-900/80 hover:bg-stone-50 dark:hover:bg-zinc-800/80 text-stone-800 dark:text-zinc-100 text-xs font-semibold transition-all shadow-sm hover:shadow active:scale-[0.98] disabled:opacity-50 cursor-pointer"
+        className="group relative w-full min-h-[46px] flex items-center justify-center gap-3 py-3 px-4 rounded-xl border border-stone-300 dark:border-zinc-700 bg-white dark:bg-zinc-900/80 [@media(hover:hover)]:hover:bg-stone-50 dark:[@media(hover:hover)]:hover:bg-zinc-800/80 text-stone-800 dark:text-zinc-100 text-xs font-semibold transition-all shadow-sm hover:shadow active:scale-[0.98] disabled:opacity-50 touch-manipulation cursor-pointer"
       >
         {/* Google 4-Color SVG */}
         <svg className="w-4 h-4 flex-shrink-0" viewBox="0 0 24 24">
@@ -263,7 +267,7 @@ export default function SocialAuthButtons({ onSuccess, redirectTo = '/account' }
               <button
                 type="submit"
                 disabled={submittingModal}
-                className="w-full py-3 px-4 rounded-xl bg-gold-500 hover:bg-gold-400 text-obsidian-950 text-xs font-mono font-bold transition-all shadow-md hover:shadow-gold-500/20 active:scale-[0.98] disabled:opacity-50 flex items-center justify-center gap-2 cursor-pointer mt-2"
+                className="w-full min-h-[46px] py-3 px-4 rounded-xl bg-gold-500 hover:bg-gold-400 text-obsidian-950 text-xs font-mono font-bold transition-all shadow-md hover:shadow-gold-500/20 active:scale-[0.98] disabled:opacity-50 flex items-center justify-center gap-2 touch-manipulation cursor-pointer mt-2"
               >
                 <span>{submittingModal ? 'Se validează...' : 'Continuă cu Google'}</span>
                 <ArrowRight className="w-3.5 h-3.5" />

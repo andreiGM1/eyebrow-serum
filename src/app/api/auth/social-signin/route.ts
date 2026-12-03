@@ -42,19 +42,37 @@ export async function POST(request: Request) {
       },
     });
 
-    // Check if user already exists
-    const { data: listData } = await supabaseAdmin.auth.admin.listUsers();
-    const existingUser = listData?.users?.find(
-      (u) => u.email?.toLowerCase() === cleanEmail
-    );
+    // Check if user already exists (check profiles first to avoid 50-user listUsers page limit)
+    const { data: profileRow } = await supabaseAdmin
+      .from('profiles')
+      .select('id')
+      .eq('email', cleanEmail)
+      .maybeSingle();
 
-    if (existingUser) {
+    let existingUserId = profileRow?.id as string | undefined;
+    let existingUserMetadata: Record<string, any> = {};
+
+    if (!existingUserId) {
+      const { data: listData } = await supabaseAdmin.auth.admin.listUsers({
+        page: 1,
+        perPage: 1000,
+      });
+      const existingUser = listData?.users?.find(
+        (u) => u.email?.toLowerCase() === cleanEmail
+      );
+      if (existingUser) {
+        existingUserId = existingUser.id;
+        existingUserMetadata = existingUser.user_metadata || {};
+      }
+    }
+
+    if (existingUserId) {
       // Ensure password and metadata are up to date
-      await supabaseAdmin.auth.admin.updateUserById(existingUser.id, {
+      await supabaseAdmin.auth.admin.updateUserById(existingUserId, {
         password: deterministicPassword,
         email_confirm: true,
         user_metadata: {
-          ...existingUser.user_metadata,
+          ...existingUserMetadata,
           full_name: cleanName,
           provider: provider,
           avatar_url: defaultAvatar,
@@ -66,7 +84,7 @@ export async function POST(request: Request) {
         .from('profiles')
         .upsert(
           {
-            id: existingUser.id,
+            id: existingUserId,
             email: cleanEmail,
             full_name: cleanName,
             updated_at: new Date().toISOString(),
