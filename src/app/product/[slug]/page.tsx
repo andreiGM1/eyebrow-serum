@@ -109,9 +109,13 @@ export default function ProductDetailPage({ params }: ProductDetailPageProps) {
     setReviewSubmitted(true);
   };
 
-  const relatedProducts = products
-    .filter((p) => p.id !== baseProduct.id && p.category_id === baseProduct.category_id)
-    .slice(0, 3);
+  const sameCategory = products.filter(
+    (p) => p.id !== baseProduct.id && p.category_id === baseProduct.category_id
+  );
+  const complementaryPool = products.filter(
+    (p) => p.id !== baseProduct.id && p.category_id !== baseProduct.category_id
+  );
+  const relatedProducts = [...sameCategory, ...complementaryPool].slice(0, 3);
 
   const formatOptions = [
     {

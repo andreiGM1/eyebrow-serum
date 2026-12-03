@@ -5,10 +5,12 @@ import Link from 'next/link';
 import {
   ShieldCheck,
   ArrowRight,
-  Star,
   CheckCircle2,
   Droplets,
   Heart,
+  Award,
+  RotateCcw,
+  FileText,
 } from 'lucide-react';
 import { INITIAL_PRODUCTS, INITIAL_CATEGORIES } from '@/lib/data';
 import ProductCard from '@/components/product/ProductCard';
@@ -142,62 +144,92 @@ export default function HomePage() {
       {/* 5. INTERACTIVE BOTANICAL INGREDIENTS */}
       <BotanicalIngredientsSection />
 
-      {/* 6. VERIFIED REVIEWS & SOCIAL PROOF */}
+      {/* 6. TRANSPARENCY, LAB STANDARDS & RISK-FREE GUARANTEES */}
       <section className="py-20 sm:py-24 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
-        <div className="text-center max-w-2xl mx-auto mb-12 space-y-3">
-          <div className="flex items-center justify-center gap-1 text-amber-500 mb-2">
-            {[...Array(5)].map((_, i) => (
-              <Star key={i} className="w-5 h-5 fill-amber-500 text-amber-500" />
-            ))}
+        <div className="text-center max-w-3xl mx-auto mb-14 space-y-3">
+          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-600/20 text-emerald-700 dark:text-emerald-400 text-xs font-semibold">
+            <ShieldCheck className="w-4 h-4" />
+            <span>Standarde verificate &amp; Garanție completă</span>
           </div>
           <h2 className="font-serif text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-stone-950 dark:text-white">
-            Rezultate reale.
+            Siguranță verificabilă. Zero compromisuri.
           </h2>
-          <p className="text-base sm:text-lg text-stone-600 dark:text-zinc-300">
-            Peste 500 de cliente cu achiziție verificată.
+          <p className="text-base sm:text-lg text-stone-600 dark:text-zinc-300 leading-relaxed">
+            Fără afirmații exagerate: formulă curată cu listă completă INCI, fabricație certificată ISO 22716 și retur garantat 30 de zile.
           </p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        {/* 4 Concrete Standards */}
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5 mb-10">
           {[
-            {
-              author: 'Elena R., București',
-              text: 'Folosesc serul de 6 săptămâni. Golurile din sprâncene s-au umplut complet cu fire noi și nu ustură deloc ochii.',
-            },
-            {
-              author: 'Andreea M., Cluj-Napoca',
-              text: 'Cel mai mare plus este că nu conține prostaglandine. Nicio iritație, nicio pleoapă înnegrită — doar rezultate naturale.',
-            },
-            {
-              author: 'Ioana V., Iași',
-              text: 'Am comandat cura completă. Rezultatele sunt spectaculoase, nu mai am nevoie deloc de creion de sprâncene.',
-            },
-          ].map((item, idx) => (
+            { value: '0%', label: 'Hormoni sau prostaglandine' },
+            { value: '100%', label: 'Lipide botanice presate la rece' },
+            { value: 'ISO 22716', label: 'Certificare GMP de fabricație' },
+            { value: '30 Zile', label: 'Garanție retur fără explicații' },
+          ].map((stat) => (
             <div
-              key={idx}
-              className="bg-white dark:bg-obsidian-900 border border-stone-200 dark:border-zinc-800 hover:border-teal-700/40 p-7 rounded-2xl flex flex-col justify-between transition-all hover:-translate-y-1 shadow-sm"
+              key={stat.label}
+              className="bg-white dark:bg-obsidian-900 border border-stone-200 dark:border-zinc-800 rounded-2xl p-6 text-center space-y-1.5 shadow-sm"
             >
-              <div>
-                <div className="flex text-amber-500 mb-4">
-                  {[...Array(5)].map((_, i) => (
-                    <Star key={i} className="w-4 h-4 fill-amber-500 text-amber-500" />
-                  ))}
-                </div>
-                <p className="text-base text-stone-700 dark:text-zinc-200 leading-relaxed italic">
-                  &ldquo;{item.text}&rdquo;
-                </p>
+              <div className="font-sans text-2xl sm:text-3xl font-semibold tracking-tight text-teal-800 dark:text-teal-400 tabular-nums">
+                {stat.value}
               </div>
-
-              <div className="mt-6 pt-4 border-t border-stone-100 dark:border-zinc-800/80 flex items-center justify-between gap-2">
-                <span className="font-serif font-bold text-sm sm:text-base text-stone-900 dark:text-white">
-                  {item.author}
-                </span>
-                <span className="text-xs text-emerald-600 dark:text-emerald-400 flex items-center gap-1 font-semibold">
-                  <CheckCircle2 className="w-3.5 h-3.5" /> Verificat
-                </span>
+              <div className="text-xs sm:text-sm text-stone-600 dark:text-zinc-300">
+                {stat.label}
               </div>
             </div>
           ))}
+        </div>
+
+        {/* 3 Real Trust Pillars */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          {[
+            {
+              icon: Award,
+              title: 'Etichetă INCI 100% transparentă',
+              text: 'Fiecare flacon conține exclusiv cele 4 uleiuri active declarate — fără apă, alcool, parabeni sau parfumuri sintetice care pot ustura ochii.',
+              footer: 'Sigur pentru ochi sensibili',
+            },
+            {
+              icon: FileText,
+              title: 'Trasabilitate pe lot & Factură fiscală',
+              text: 'Fiecare produs din sticlă brună anti-UV are cod de lot, termen de valabilitate clar și primești factură fiscală automată în cont și PDF.',
+              footer: 'Control de calitate pe fiecare lot',
+            },
+            {
+              icon: RotateCcw,
+              title: 'Comandă fără risc oriunde în țară',
+              text: 'Livrare 24–48h prin curier rapid sau în orice locker Easybox 24/7, cu plată securizată cu cardul, Google Pay ori ramburs la primire.',
+              footer: 'Retur simplu timp de 30 de zile',
+            },
+          ].map((pillar) => {
+            const Icon = pillar.icon;
+            return (
+              <div
+                key={pillar.title}
+                className="bg-white dark:bg-obsidian-900 border border-stone-200 dark:border-zinc-800 hover:border-teal-700/40 p-7 rounded-2xl flex flex-col justify-between transition-all shadow-sm"
+              >
+                <div className="space-y-4">
+                  <div className="w-11 h-11 rounded-2xl bg-teal-800/10 dark:bg-teal-400/10 flex items-center justify-center text-teal-800 dark:text-teal-400">
+                    <Icon className="w-5 h-5" />
+                  </div>
+                  <h3 className="font-serif text-xl font-bold text-stone-950 dark:text-white">
+                    {pillar.title}
+                  </h3>
+                  <p className="text-sm sm:text-base text-stone-600 dark:text-zinc-300 leading-relaxed">
+                    {pillar.text}
+                  </p>
+                </div>
+
+                <div className="mt-6 pt-4 border-t border-stone-100 dark:border-zinc-800/80 flex items-center justify-between gap-2 text-xs text-emerald-700 dark:text-emerald-400 font-semibold">
+                  <span className="flex items-center gap-1.5">
+                    <CheckCircle2 className="w-3.5 h-3.5" />
+                    <span>{pillar.footer}</span>
+                  </span>
+                </div>
+              </div>
+            );
+          })}
         </div>
       </section>
 
