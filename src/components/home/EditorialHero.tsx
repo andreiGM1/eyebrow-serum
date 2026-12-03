@@ -22,6 +22,59 @@ export default function EditorialHero() {
     let animId: number;
     let isRunning = true;
 
+    const videoEl = videoRef.current;
+    const removeGestureListeners = () => {
+      window.removeEventListener('touchstart', handleGesturePlay);
+      window.removeEventListener('touchend', handleGesturePlay);
+      window.removeEventListener('pointerdown', handleGesturePlay);
+    };
+
+    const tryPlayVideo = () => {
+      if (!videoEl) return;
+      videoEl.defaultMuted = true;
+      videoEl.muted = true;
+      videoEl.playsInline = true;
+      videoEl.setAttribute('muted', '');
+      videoEl.setAttribute('playsinline', '');
+      videoEl.setAttribute('webkit-playsinline', '');
+
+      if (videoEl.paused) {
+        const playPromise = videoEl.play();
+        if (playPromise && typeof playPromise.then === 'function') {
+          playPromise
+            .then(() => {
+              removeGestureListeners();
+            })
+            .catch(() => {
+              // Autoplay blocked (e.g. iOS Low Power Mode) — gesture listeners stay armed
+            });
+        }
+      } else {
+        removeGestureListeners();
+      }
+    };
+
+    function handleGesturePlay() {
+      tryPlayVideo();
+    }
+
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === 'visible') {
+        tryPlayVideo();
+      }
+    };
+
+    if (videoEl) {
+      tryPlayVideo();
+      videoEl.addEventListener('loadedmetadata', tryPlayVideo);
+      videoEl.addEventListener('loadeddata', tryPlayVideo);
+      videoEl.addEventListener('canplay', tryPlayVideo);
+    }
+    window.addEventListener('touchstart', handleGesturePlay, { passive: true });
+    window.addEventListener('touchend', handleGesturePlay, { passive: true });
+    window.addEventListener('pointerdown', handleGesturePlay, { passive: true });
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+
     const updateMaskOffsets = () => {
       if (!maskRef.current || !viewportRef.current) return;
       const mw = maskRef.current.offsetWidth;
@@ -139,6 +192,13 @@ export default function EditorialHero() {
     return () => {
       isRunning = false;
       cancelAnimationFrame(animId);
+      if (videoEl) {
+        videoEl.removeEventListener('loadedmetadata', tryPlayVideo);
+        videoEl.removeEventListener('loadeddata', tryPlayVideo);
+        videoEl.removeEventListener('canplay', tryPlayVideo);
+      }
+      removeGestureListeners();
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
       window.removeEventListener('resize', updateMaskOffsets);
       window.removeEventListener('resize', updateTargetFromScroll);
       window.removeEventListener('scroll', updateTargetFromScroll);
@@ -186,10 +246,15 @@ export default function EditorialHero() {
         >
           <video
             ref={videoRef}
+            src="/videos/evergreen-isle-hero.mp4"
             autoPlay
             loop
             muted
             playsInline
+            preload="auto"
+            disablePictureInPicture
+            controls={false}
+            x5-playsinline="true"
             className="absolute w-[100vw] h-[100dvh] min-w-[100vw] min-h-[100dvh] max-w-none max-h-none object-cover"
             style={{
               left: '50.3%',
