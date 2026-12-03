@@ -6,15 +6,14 @@ import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import {
   ShoppingBag,
-  Trash2,
   Plus,
   Minus,
   ArrowRight,
   Tag,
   ShieldCheck,
   Truck,
-  ArrowLeft,
-  RotateCcw,
+  PackageCheck,
+  X,
 } from 'lucide-react';
 import { useCart } from '@/lib/store/cart-context';
 
@@ -36,6 +35,7 @@ export default function CartPage() {
   } = useCart();
 
   const [couponInput, setCouponInput] = useState('');
+  const [showCouponField, setShowCouponField] = useState(false);
   const [couponMsg, setCouponMsg] = useState<{ text: string; error: boolean } | null>(null);
 
   const handleCouponSubmit = (e: React.FormEvent) => {
@@ -54,25 +54,26 @@ export default function CartPage() {
 
   const freeShippingThreshold = 200;
   const remainingForFreeShipping = Math.max(0, freeShippingThreshold - subtotal);
-  const freeShippingProgress = Math.min(100, (subtotal / freeShippingThreshold) * 100);
 
   if (items.length === 0) {
     return (
-      <div className="min-h-screen bg-[#FAF8F5] dark:bg-obsidian-950 text-stone-900 dark:text-foreground py-20 px-4 transition-colors">
-        <div className="max-w-md mx-auto text-center bg-white dark:bg-obsidian-900 border border-stone-200 dark:border-zinc-800 rounded-3xl p-8 sm:p-10 shadow-xl">
-          <div className="w-20 h-20 rounded-full bg-stone-100 dark:bg-zinc-800/60 flex items-center justify-center mx-auto mb-6 border border-stone-200 dark:border-zinc-700">
-            <ShoppingBag className="w-10 h-10 text-teal-800 dark:text-teal-400" />
+      <div className="min-h-screen bg-white dark:bg-black text-[#1D1D1F] dark:text-[#F5F5F7] py-24 px-4 transition-colors">
+        <div className="max-w-xl mx-auto text-center space-y-5">
+          <div className="w-16 h-16 rounded-full bg-[#F5F5F7] dark:bg-[#1C1C1E] flex items-center justify-center mx-auto">
+            <ShoppingBag className="w-7 h-7 text-[#6E6E73] dark:text-[#A1A1A6]" />
           </div>
-          <h1 className="font-serif text-2xl font-bold text-stone-950 dark:text-white">Coșul Tău este Gol</h1>
-          <p className="text-xs text-stone-600 dark:text-zinc-400 mt-2 leading-relaxed">
-            Nu ai adăugat încă niciun produs în coș. Explorează gama botanică pură EVERGREEN &amp; ISLE.
+          <h1 className="font-sans text-3xl sm:text-4xl font-semibold tracking-tight">
+            Coșul tău este gol.
+          </h1>
+          <p className="text-base text-[#6E6E73] dark:text-[#A1A1A6] max-w-md mx-auto leading-relaxed">
+            Livrare și retur gratuite pentru comenzile de peste 200 RON. Descoperă serurile botanice EVERGREEN &amp; ISLE.
           </p>
-          <div className="mt-8 flex flex-col sm:flex-row gap-3 justify-center">
+          <div className="pt-3">
             <Link
               href="/catalog"
-              className="min-h-[48px] px-6 py-3 rounded-full bg-teal-800 hover:bg-teal-700 text-white font-bold text-xs uppercase tracking-wider transition-colors inline-flex items-center justify-center gap-2 shadow-md shadow-teal-900/20 active:scale-95 touch-manipulation"
+              className="min-h-[48px] px-7 py-3 rounded-xl bg-[#0071E3] hover:bg-[#0077ED] text-white font-sans font-medium text-sm transition-all inline-flex items-center justify-center gap-2 active:scale-[0.98] touch-manipulation"
             >
-              <span>Explorează Catalogul</span>
+              <span>Continuă cumpărăturile</span>
               <ArrowRight className="w-4 h-4" />
             </Link>
           </div>
@@ -82,279 +83,265 @@ export default function CartPage() {
   }
 
   return (
-    <div className="min-h-screen bg-[#FAF8F5] dark:bg-obsidian-950 text-stone-900 dark:text-foreground py-8 sm:py-12 px-3 sm:px-6 lg:px-8 transition-colors pb-28 lg:pb-12">
-      <div className="max-w-6xl mx-auto space-y-6 sm:space-y-8">
-        
-        {/* Breadcrumb & Title */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div>
-            <Link
-              href="/catalog"
-              className="inline-flex items-center gap-2 text-xs font-mono text-stone-500 dark:text-zinc-400 hover:text-teal-800 dark:hover:text-teal-300 transition-colors mb-2 min-h-[44px]"
+    <div className="min-h-screen bg-white dark:bg-black text-[#1D1D1F] dark:text-[#F5F5F7] py-12 sm:py-16 px-4 sm:px-6 lg:px-8 transition-colors pb-28 lg:pb-16">
+      <div className="max-w-4xl mx-auto">
+        {/* Apple Bag Hero Header */}
+        <div className="text-center space-y-3 pb-10 border-b border-[#D2D2D7] dark:border-white/15">
+          <h1 className="font-sans text-3xl sm:text-5xl font-semibold tracking-tight">
+            Totalul coșului tău este <span className="tabular-nums">{total.toFixed(2)} RON</span>.
+          </h1>
+          <p className="text-base text-[#6E6E73] dark:text-[#A1A1A6]">
+            {remainingForFreeShipping > 0 ? (
+              <>
+                Mai adaugă produse de{' '}
+                <strong className="font-medium text-[#1D1D1F] dark:text-white tabular-nums">
+                  {remainingForFreeShipping.toFixed(2)} RON
+                </strong>{' '}
+                pentru livrare gratuită.
+              </>
+            ) : (
+              'Livrare gratuită prin curier rapid sau Sameday Easybox.'
+            )}
+          </p>
+
+          <div className="pt-4 flex flex-col sm:flex-row items-center justify-center gap-3">
+            <button
+              type="button"
+              onClick={() => router.push('/checkout')}
+              className="w-full sm:w-auto min-w-[260px] min-h-[48px] px-8 py-3 rounded-xl bg-[#0071E3] hover:bg-[#0077ED] text-white font-sans font-medium text-base transition-all active:scale-[0.98] touch-manipulation cursor-pointer"
             >
-              <ArrowLeft className="w-3.5 h-3.5" />
-              <span>Continuă Cumpărăturile</span>
-            </Link>
-            <h1 className="font-serif text-2xl sm:text-3xl font-bold text-stone-950 dark:text-white">Coșul Tău de Cumpărături</h1>
-          </div>
-
-          <button
-            onClick={clearCart}
-            className="text-xs text-stone-500 dark:text-zinc-400 hover:text-red-500 dark:hover:text-red-400 font-mono flex items-center gap-1.5 self-start sm:self-center transition-colors min-h-[44px] py-2 touch-manipulation cursor-pointer"
-          >
-            <RotateCcw className="w-3.5 h-3.5" />
-            <span>Golește Coșul</span>
-          </button>
-        </div>
-
-        {/* Free Shipping Alert Bar */}
-        <div className="bg-white dark:bg-obsidian-900 border border-stone-200 dark:border-zinc-800 rounded-2xl p-4 shadow-sm">
-          <div className="flex items-center justify-between text-xs mb-2 gap-2">
-            <span className="flex items-center gap-2 text-stone-800 dark:text-zinc-200 min-w-0">
-              <Truck className="w-4 h-4 text-teal-700 dark:text-teal-400 flex-shrink-0" />
-              <span className="truncate">
-                {remainingForFreeShipping > 0 ? (
-                  <>
-                    Mai adaugă produse de{' '}
-                    <strong className="text-teal-800 dark:text-teal-300 font-mono">
-                      {remainingForFreeShipping.toFixed(2)} RON
-                    </strong>{' '}
-                    pentru livrare GRATUITĂ.
-                  </>
-                ) : (
-                  <span className="text-emerald-600 dark:text-emerald-400 font-semibold">
-                    Ai Livrare Gratuită în toată România!
-                  </span>
-                )}
-              </span>
-            </span>
-            <span className="text-xs font-mono text-teal-800 dark:text-teal-300 font-bold flex-shrink-0">
-              {Math.round(freeShippingProgress)}%
-            </span>
-          </div>
-          <div className="w-full h-2 bg-stone-200 dark:bg-zinc-800 rounded-full overflow-hidden">
-            <div
-              className="h-full bg-gradient-to-r from-teal-700 to-teal-500 transition-all duration-300"
-              style={{ width: `${freeShippingProgress}%` }}
-            />
+              Finalizează comanda
+            </button>
           </div>
         </div>
 
-        {/* Main Grid: Items Table vs Summary Card */}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 sm:gap-8 items-start">
-          
-          {/* Items List (Left Column) */}
-          <div className="lg:col-span-2 bg-white dark:bg-obsidian-900 border border-stone-200 dark:border-zinc-800 rounded-2xl overflow-hidden shadow-sm dark:shadow-xl">
-            <div className="divide-y divide-stone-200 dark:divide-zinc-800/80">
-              {items.map(({ product, quantity }) => (
-                <div key={product.id} className="p-4 sm:p-6 flex flex-col sm:flex-row gap-4 sm:gap-5 items-start sm:items-center justify-between">
-                  <div className="flex items-center gap-3 sm:gap-4 flex-1 min-w-0">
-                    <div className="w-18 h-18 sm:w-20 sm:h-20 w-16 h-16 relative rounded-xl overflow-hidden bg-stone-100 dark:bg-zinc-950 flex-shrink-0 border border-stone-200 dark:border-zinc-800">
-                      <Image
-                        src={product.images[0] || '/images/mag-evergrow-bottle.png'}
-                        alt={product.name}
-                        fill
-                        className="object-cover"
-                      />
-                    </div>
-                    <div className="min-w-0">
-                      <Link
-                        href={`/product/${product.slug}`}
-                        className="font-serif font-semibold text-stone-900 dark:text-white hover:text-teal-800 dark:hover:text-teal-300 transition-colors text-sm line-clamp-1"
-                      >
-                        {product.name}
-                      </Link>
-                      <div className="text-[11px] font-mono text-stone-500 dark:text-zinc-400 mt-1">
-                        Volum: {product.volume} • SKU: {product.sku}
-                      </div>
-                      <div className="text-xs font-serif font-bold text-teal-800 dark:text-teal-400 mt-1 sm:hidden">
-                        {(product.price * quantity).toFixed(2)} RON
-                      </div>
-                    </div>
+        {/* Cart Items (Apple Hairline Rows) */}
+        <div className="divide-y divide-[#D2D2D7] dark:divide-white/15 border-b border-[#D2D2D7] dark:border-white/15">
+          {items.map(({ product, quantity }) => (
+            <div key={product.id} className="py-8 flex flex-col sm:flex-row gap-6 sm:gap-8">
+              {/* Thumbnail */}
+              <Link
+                href={`/product/${product.slug}`}
+                className="w-24 h-24 sm:w-32 sm:h-32 relative rounded-2xl overflow-hidden bg-[#F5F5F7] dark:bg-[#1C1C1E] flex-shrink-0"
+              >
+                <Image
+                  src={product.images[0] || '/images/mag-evergrow-bottle.png'}
+                  alt={product.name}
+                  fill
+                  className="object-cover"
+                />
+              </Link>
+
+              {/* Details & Actions */}
+              <div className="flex-1 flex flex-col justify-between gap-4">
+                <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+                  <div className="space-y-1 max-w-md">
+                    <Link
+                      href={`/product/${product.slug}`}
+                      className="font-sans text-lg sm:text-xl font-semibold text-[#1D1D1F] dark:text-[#F5F5F7] hover:text-[#0071E3] dark:hover:text-[#2997FF] transition-colors block leading-snug"
+                    >
+                      {product.name}
+                    </Link>
+                    <p className="text-sm text-[#6E6E73] dark:text-[#A1A1A6]">
+                      {product.volume}
+                    </p>
                   </div>
 
-                  <div className="flex items-center justify-between w-full sm:w-auto gap-4 sm:gap-6 pt-2 sm:pt-0 border-t border-stone-100 dark:border-zinc-800 sm:border-0">
-                    {/* Quantity Stepper (Thumb-Zone ≥44px) */}
-                    <div className="flex items-center border border-stone-300 dark:border-zinc-700 rounded-xl bg-stone-50 dark:bg-obsidian-950 shadow-sm">
+                  {/* Quantity Stepper + Item Price */}
+                  <div className="flex items-center justify-between sm:justify-end gap-6 sm:gap-8">
+                    {/* Clean Apple Stepper */}
+                    <div className="inline-flex items-center rounded-xl border border-[#D2D2D7] dark:border-white/15 bg-white dark:bg-[#1C1C1E]">
                       <button
+                        type="button"
                         onClick={() => updateQuantity(product.id, quantity - 1)}
-                        className="min-w-[44px] min-h-[44px] flex items-center justify-center p-2.5 text-stone-600 dark:text-zinc-300 hover:text-stone-900 dark:hover:text-white transition-colors active:scale-95 touch-manipulation"
-                        aria-label="Scade cantitate"
+                        className="min-w-[40px] min-h-[40px] flex items-center justify-center text-[#1D1D1F] dark:text-[#F5F5F7] hover:bg-[#F5F5F7] dark:hover:bg-white/10 rounded-l-xl transition-colors touch-manipulation cursor-pointer"
+                        aria-label="Scade cantitatea"
                       >
                         <Minus className="w-3.5 h-3.5" />
                       </button>
-                      <span className="px-2 text-xs font-mono font-bold text-stone-900 dark:text-white min-w-6 text-center">
+                      <span className="px-3 text-sm font-medium tabular-nums min-w-[2rem] text-center">
                         {quantity}
                       </span>
                       <button
+                        type="button"
                         onClick={() => updateQuantity(product.id, quantity + 1)}
                         disabled={quantity >= product.stock}
-                        className="min-w-[44px] min-h-[44px] flex items-center justify-center p-2.5 text-stone-600 dark:text-zinc-300 hover:text-stone-900 dark:hover:text-white disabled:opacity-30 transition-colors active:scale-95 touch-manipulation"
-                        aria-label="Crește cantitate"
+                        className="min-w-[40px] min-h-[40px] flex items-center justify-center text-[#1D1D1F] dark:text-[#F5F5F7] hover:bg-[#F5F5F7] dark:hover:bg-white/10 disabled:opacity-30 rounded-r-xl transition-colors touch-manipulation cursor-pointer"
+                        aria-label="Crește cantitatea"
                       >
                         <Plus className="w-3.5 h-3.5" />
                       </button>
                     </div>
 
-                    {/* Total for item */}
-                    <div className="text-right min-w-[100px] hidden sm:block">
-                      <div className="font-serif font-bold text-base text-stone-950 dark:text-white">
+                    <div className="text-right min-w-[115px]">
+                      <div className="font-sans text-lg sm:text-xl font-semibold tabular-nums">
                         {(product.price * quantity).toFixed(2)} RON
                       </div>
-                      <span className="text-[10px] text-stone-500 dark:text-zinc-500 block font-mono">
-                        {product.price.toFixed(2)} RON / buc
-                      </span>
+                      <button
+                        type="button"
+                        onClick={() => removeItem(product.id)}
+                        className="text-sm text-[#0071E3] dark:text-[#2997FF] hover:underline mt-1 cursor-pointer touch-manipulation"
+                      >
+                        Elimină
+                      </button>
                     </div>
-
-                    {/* Remove Button (≥44px Touch Target) */}
-                    <button
-                      onClick={() => removeItem(product.id)}
-                      className="min-w-[44px] min-h-[44px] flex items-center justify-center p-2 text-stone-400 dark:text-zinc-500 hover:text-red-500 dark:hover:text-red-400 transition-colors rounded-xl hover:bg-stone-100 dark:hover:bg-zinc-800 active:scale-95 touch-manipulation"
-                      aria-label="Șterge produs din coș"
-                    >
-                      <Trash2 className="w-4 h-4" />
-                    </button>
                   </div>
                 </div>
-              ))}
-            </div>
-          </div>
 
-          {/* Order Summary (Right Column) */}
-          <div className="bg-white dark:bg-obsidian-900 border border-stone-200 dark:border-teal-700/30 rounded-2xl p-5 sm:p-6 shadow-sm dark:shadow-xl space-y-6">
-            <h2 className="font-serif font-bold text-xl text-stone-950 dark:text-white pb-4 border-b border-stone-200 dark:border-zinc-800">
-              Sumar Comandă
-            </h2>
-
-            {/* Coupon Code Input */}
-            <div className="space-y-2">
-              <label className="text-xs font-mono text-stone-600 dark:text-zinc-400 uppercase tracking-wider block font-semibold">
-                Cupon Cadou / Voucher
-              </label>
-
-              {appliedCoupon ? (
-                <div className="bg-teal-800/10 border border-teal-700/30 p-3 rounded-xl flex items-center justify-between">
-                  <div className="flex items-center gap-2 text-xs text-teal-900 dark:text-teal-300 font-semibold">
-                    <Tag className="w-4 h-4 text-teal-700 dark:text-teal-400" />
-                    <span>
-                      Cod: <strong>{appliedCoupon.code}</strong> (-{appliedCoupon.discount_percent}%)
-                    </span>
-                  </div>
-                  <button
-                    onClick={removeCoupon}
-                    className="min-h-[44px] text-xs text-stone-500 dark:text-zinc-400 hover:text-red-500 underline font-mono flex items-center justify-center px-2 touch-manipulation"
-                  >
-                    Elimină
-                  </button>
+                {/* Delivery Info Strip */}
+                <div className="flex flex-wrap items-center gap-x-6 gap-y-1.5 text-xs sm:text-sm text-[#6E6E73] dark:text-[#A1A1A6] pt-2 border-t border-[#F5F5F7] dark:border-white/5">
+                  <span className="flex items-center gap-1.5">
+                    <Truck className="w-4 h-4 text-[#1D1D1F] dark:text-[#F5F5F7]" />
+                    <span>În stoc • Livrare 24–48h prin curier</span>
+                  </span>
+                  <span className="flex items-center gap-1.5">
+                    <PackageCheck className="w-4 h-4 text-[#1D1D1F] dark:text-[#F5F5F7]" />
+                    <span>Disponibil și în locker Easybox</span>
+                  </span>
                 </div>
-              ) : (
-                <form onSubmit={handleCouponSubmit} className="flex gap-2">
-                  <input
-                    type="text"
-                    placeholder="Cod voucher (ex: EVERGREEN20)"
-                    value={couponInput}
-                    onChange={(e) => setCouponInput(e.target.value)}
-                    className="flex-1 bg-stone-50 dark:bg-obsidian-950 border border-stone-300 dark:border-zinc-700 rounded-xl px-3 py-2.5 text-base sm:text-xs text-stone-900 dark:text-white placeholder-stone-400 dark:placeholder-zinc-500 uppercase focus:outline-none focus:border-teal-800"
-                  />
-                  <button
-                    type="submit"
-                    className="min-h-[44px] px-4 py-2 bg-stone-200 dark:bg-zinc-800 hover:bg-stone-300 dark:hover:bg-zinc-700 text-stone-800 dark:text-zinc-200 text-xs font-semibold rounded-xl transition-colors active:scale-95 touch-manipulation"
-                  >
-                    Aplică
-                  </button>
-                </form>
-              )}
-
-              {couponMsg && (
-                <p
-                  className={`text-[11px] ${
-                    couponMsg.error ? 'text-red-600 dark:text-red-400' : 'text-emerald-600 dark:text-emerald-400'
-                  }`}
-                >
-                  {couponMsg.text}
-                </p>
-              )}
-            </div>
-
-            {/* Calculations Breakdown */}
-            <div className="space-y-2 text-xs border-t border-stone-200 dark:border-zinc-800 pt-4">
-              <div className="flex justify-between text-stone-600 dark:text-zinc-400">
-                <span>Subtotal articole:</span>
-                <span className="font-mono text-stone-900 dark:text-zinc-200 font-semibold">{subtotal.toFixed(2)} RON</span>
-              </div>
-
-              {discountAmount > 0 && (
-                <div className="flex justify-between text-teal-800 dark:text-teal-300 font-semibold">
-                  <span>Reducere cupon:</span>
-                  <span className="font-mono">-{discountAmount.toFixed(2)} RON</span>
-                </div>
-              )}
-
-              <div className="flex justify-between text-stone-600 dark:text-zinc-400">
-                <span>Livrare (Fan Courier):</span>
-                <span className="font-mono text-stone-900 dark:text-zinc-200 font-semibold">
-                  {shippingCost === 0 ? (
-                    <span className="text-emerald-600 dark:text-emerald-400 font-semibold uppercase text-[10px]">
-                      Gratuit
-                    </span>
-                  ) : (
-                    `${shippingCost.toFixed(2)} RON`
-                  )}
-                </span>
-              </div>
-
-              <div className="flex justify-between text-stone-500 dark:text-zinc-500 text-[11px]">
-                <span>Valoare TVA (19% inclusă):</span>
-                <span className="font-mono">{taxAmount.toFixed(2)} RON</span>
-              </div>
-
-              <div className="flex justify-between text-base font-serif font-bold text-stone-950 dark:text-white pt-4 border-t border-stone-200 dark:border-zinc-800">
-                <span>Total de plată:</span>
-                <span className="text-xl text-teal-800 dark:text-teal-300 font-mono font-bold">{total.toFixed(2)} RON</span>
               </div>
             </div>
-
-            {/* Checkout Action Button */}
-            <div className="pt-2 space-y-3">
-              <button
-                onClick={() => router.push('/checkout')}
-                className="w-full min-h-[48px] bg-teal-800 hover:bg-teal-700 text-white font-bold py-3.5 px-6 rounded-xl text-xs uppercase tracking-wider transition-all shadow-xl shadow-teal-900/25 flex items-center justify-center gap-2 group active:scale-95 touch-manipulation"
-              >
-                <span>Mergi la Pasul de Plată</span>
-                <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-              </button>
-
-              <div className="flex items-center justify-center gap-2 text-[11px] text-stone-500 dark:text-zinc-500 pt-2 font-mono">
-                <ShieldCheck className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
-                <span>Plată securizată Stripe • Factură fiscală inclusă</span>
-              </div>
-            </div>
-
-          </div>
-
+          ))}
         </div>
 
+        {/* Summary Section (Apple Right-Aligned Breakdown) */}
+        <div className="pt-8 sm:pl-[160px] space-y-6">
+          {/* Promo Code */}
+          <div className="pb-6 border-b border-[#D2D2D7] dark:border-white/15">
+            {appliedCoupon ? (
+              <div className="flex items-center justify-between text-sm bg-[#F5F5F7] dark:bg-[#1C1C1E] px-4 py-3 rounded-xl">
+                <span className="flex items-center gap-2 font-medium">
+                  <Tag className="w-4 h-4 text-[#0071E3] dark:text-[#2997FF]" />
+                  <span>
+                    Cod aplicat: <strong>{appliedCoupon.code}</strong> (-{appliedCoupon.discount_percent}%)
+                  </span>
+                </span>
+                <button
+                  type="button"
+                  onClick={removeCoupon}
+                  className="text-[#0071E3] dark:text-[#2997FF] hover:underline text-sm cursor-pointer touch-manipulation flex items-center gap-1"
+                >
+                  <X className="w-3.5 h-3.5" />
+                  <span>Elimină</span>
+                </button>
+              </div>
+            ) : !showCouponField ? (
+              <button
+                type="button"
+                onClick={() => setShowCouponField(true)}
+                className="text-sm text-[#0071E3] dark:text-[#2997FF] hover:underline font-medium cursor-pointer touch-manipulation"
+              >
+                + Aplică un cod promoțional
+              </button>
+            ) : (
+              <form onSubmit={handleCouponSubmit} className="flex flex-col sm:flex-row gap-2.5 max-w-md">
+                <input
+                  type="text"
+                  placeholder="Cod cupon (ex: EVERGREEN20)"
+                  value={couponInput}
+                  onChange={(e) => setCouponInput(e.target.value)}
+                  className="flex-1 bg-white dark:bg-[#1C1C1E] border border-[#D2D2D7] dark:border-white/15 rounded-xl px-4 py-2.5 text-base sm:text-sm uppercase focus:outline-none focus:border-[#0071E3] focus:ring-2 focus:ring-[#0071E3]/20"
+                />
+                <button
+                  type="submit"
+                  className="min-h-[44px] px-5 py-2.5 bg-[#1D1D1F] dark:bg-white text-white dark:text-black text-sm font-medium rounded-xl hover:opacity-90 transition-opacity touch-manipulation cursor-pointer"
+                >
+                  Aplică
+                </button>
+              </form>
+            )}
+
+            {couponMsg && (
+              <p
+                className={`text-xs mt-2 ${
+                  couponMsg.error ? 'text-red-600 dark:text-red-400' : 'text-emerald-600 dark:text-emerald-400'
+                }`}
+              >
+                {couponMsg.text}
+              </p>
+            )}
+          </div>
+
+          {/* Totals */}
+          <div className="space-y-3 text-sm sm:text-base">
+            <div className="flex justify-between text-[#1D1D1F] dark:text-[#F5F5F7]">
+              <span className="text-[#6E6E73] dark:text-[#A1A1A6]">Subtotal</span>
+              <span className="tabular-nums font-medium">{subtotal.toFixed(2)} RON</span>
+            </div>
+
+            {discountAmount > 0 && (
+              <div className="flex justify-between text-emerald-600 dark:text-emerald-400">
+                <span>Reducere ({appliedCoupon?.code})</span>
+                <span className="tabular-nums font-medium">-{discountAmount.toFixed(2)} RON</span>
+              </div>
+            )}
+
+            <div className="flex justify-between text-[#1D1D1F] dark:text-[#F5F5F7]">
+              <span className="text-[#6E6E73] dark:text-[#A1A1A6]">Livrare</span>
+              <span className="tabular-nums font-medium">
+                {shippingCost === 0 ? 'Gratuit' : `${shippingCost.toFixed(2)} RON`}
+              </span>
+            </div>
+
+            <div className="flex justify-between text-sm text-[#6E6E73] dark:text-[#A1A1A6]">
+              <span>TVA (19% inclusă)</span>
+              <span className="tabular-nums">{taxAmount.toFixed(2)} RON</span>
+            </div>
+
+            <div className="flex justify-between items-baseline pt-4 border-t border-[#D2D2D7] dark:border-white/15">
+              <span className="text-xl sm:text-2xl font-semibold">Total</span>
+              <span className="text-2xl sm:text-3xl font-semibold tabular-nums">
+                {total.toFixed(2)} RON
+              </span>
+            </div>
+          </div>
+
+          {/* Bottom Checkout Action */}
+          <div className="pt-4 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div className="flex items-center gap-4 text-xs sm:text-sm text-[#6E6E73] dark:text-[#A1A1A6]">
+              <span className="flex items-center gap-1.5">
+                <ShieldCheck className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
+                <span>Plată securizată Stripe &amp; Google Pay</span>
+              </span>
+              <button
+                type="button"
+                onClick={clearCart}
+                className="text-[#6E6E73] hover:text-red-500 underline cursor-pointer touch-manipulation"
+              >
+                Golește coșul
+              </button>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => router.push('/checkout')}
+              className="w-full sm:w-auto min-w-[260px] min-h-[50px] px-8 py-3.5 rounded-xl bg-[#0071E3] hover:bg-[#0077ED] text-white font-sans font-medium text-base transition-all shadow-sm active:scale-[0.98] touch-manipulation cursor-pointer"
+            >
+              Finalizează comanda
+            </button>
+          </div>
+        </div>
       </div>
 
-      {/* Sticky Mobile Bottom Checkout Bar (Thumb-Zone Optimization) */}
-      <div className="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 dark:bg-obsidian-950/95 backdrop-blur-md border-t border-stone-200 dark:border-zinc-800 p-3 pb-[calc(0.75rem+env(safe-area-inset-bottom,0px))] shadow-2xl transition-all">
+      {/* Sticky Mobile Bottom Checkout Bar */}
+      <div className="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 dark:bg-[#161618]/95 backdrop-blur-xl border-t border-[#D2D2D7] dark:border-white/15 p-3.5 pb-[calc(0.875rem+env(safe-area-inset-bottom,0px))] shadow-2xl">
         <div className="max-w-md mx-auto flex items-center justify-between gap-3">
           <div className="min-w-0">
-            <span className="text-[10px] font-mono text-stone-500 dark:text-zinc-400 block uppercase">Total Comandă</span>
-            <span className="text-base font-serif font-bold text-teal-800 dark:text-teal-300 truncate block">
+            <span className="text-xs text-[#6E6E73] dark:text-[#A1A1A6] block">Total</span>
+            <span className="text-lg font-sans font-semibold tabular-nums block truncate">
               {total.toFixed(2)} RON
             </span>
           </div>
           <button
+            type="button"
             onClick={() => router.push('/checkout')}
-            className="min-h-[48px] px-6 py-3 rounded-xl bg-teal-800 hover:bg-teal-700 text-white font-bold text-xs uppercase tracking-wider shadow-lg active:scale-95 touch-manipulation flex items-center gap-2 flex-shrink-0"
+            className="min-h-[46px] px-6 py-3 rounded-xl bg-[#0071E3] hover:bg-[#0077ED] text-white font-sans font-medium text-sm active:scale-[0.98] touch-manipulation flex items-center gap-2 flex-shrink-0 cursor-pointer"
           >
-            <span>Pasul de Plată</span>
+            <span>Finalizează</span>
             <ArrowRight className="w-4 h-4" />
           </button>
         </div>
       </div>
-
     </div>
   );
 }
