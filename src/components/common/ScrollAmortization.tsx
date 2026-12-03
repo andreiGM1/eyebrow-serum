@@ -54,15 +54,17 @@ export default function ScrollAmortization({ children }: ScrollAmortizationProps
       // 2. Current offset smoothly and slowly follows targetOffset
       currentOffset += (targetOffset - currentOffset) * 0.065;
 
-      // 3. Resting check: when settled, cleanly clear the transform
+      // 3. Resting check: when settled, cleanly clear the transform so fixed overlays stay viewport-anchored
       if (Math.abs(currentOffset) < 0.12 && Math.abs(targetOffset) < 0.12) {
         currentOffset = 0;
         targetOffset = 0;
         isRunning = false;
         el.style.transform = '';
+        el.style.willChange = '';
         return;
       }
 
+      el.style.willChange = 'transform';
       el.style.transform = `translate3d(0, ${currentOffset.toFixed(2)}px, 0)`;
       animId = requestAnimationFrame(updateMotion);
     };
@@ -188,7 +190,7 @@ export default function ScrollAmortization({ children }: ScrollAmortizationProps
   return (
     <div
       ref={containerRef}
-      className="flex-1 flex flex-col min-h-screen will-change-transform"
+      className="flex-1 flex flex-col min-h-screen"
       style={{ transformOrigin: 'center top' }}
     >
       {children}

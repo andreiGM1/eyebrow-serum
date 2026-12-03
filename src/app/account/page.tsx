@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import Link from 'next/link';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
@@ -1281,59 +1282,62 @@ export default function AccountPage() {
         )}
       </div>
 
-      {/* Sign Out Confirmation Modal */}
-      {isSignOutModalOpen && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="signout-dialog-title"
-          className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4 animate-in fade-in duration-150"
-          onClick={() => {
-            if (!isSigningOut) setIsSignOutModalOpen(false);
-          }}
-        >
+      {/* Sign Out Confirmation Modal rendered in document.body so it stays perfectly centered in viewport */}
+      {isSignOutModalOpen &&
+        typeof document !== 'undefined' &&
+        createPortal(
           <div
-            className="w-full max-w-sm bg-white dark:bg-[#1C1C1E] border border-[#D2D2D7] dark:border-white/15 rounded-2xl p-6 shadow-2xl space-y-5 animate-in zoom-in-95 duration-150"
-            onClick={(e) => e.stopPropagation()}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="signout-dialog-title"
+            className="fixed inset-0 z-[100] bg-black/70 backdrop-blur-sm flex items-center justify-center p-4 animate-in fade-in duration-150"
+            onClick={() => {
+              if (!isSigningOut) setIsSignOutModalOpen(false);
+            }}
           >
-            <div className="flex items-start gap-3.5">
-              <div className="w-10 h-10 rounded-full bg-red-500/10 text-red-600 dark:text-red-400 flex items-center justify-center flex-shrink-0">
-                <LogOut className="w-5 h-5" />
+            <div
+              className="w-full max-w-sm bg-white dark:bg-[#1C1C1E] border border-[#D2D2D7] dark:border-white/15 rounded-2xl p-6 shadow-2xl space-y-5 animate-in zoom-in-95 duration-150"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="flex items-start gap-3.5">
+                <div className="w-10 h-10 rounded-full bg-red-500/10 text-red-600 dark:text-red-400 flex items-center justify-center flex-shrink-0">
+                  <LogOut className="w-5 h-5" />
+                </div>
+                <div className="space-y-1">
+                  <h2
+                    id="signout-dialog-title"
+                    className="font-sans text-lg font-semibold text-[#1D1D1F] dark:text-[#F5F5F7]"
+                  >
+                    Ești sigur că vrei să te deconectezi?
+                  </h2>
+                  <p className="text-xs text-[#6E6E73] dark:text-[#A1A1A6] leading-relaxed">
+                    Comenzile, adresele salvate și produsele din coșul tău rămân păstrate în siguranță în cont.
+                  </p>
+                </div>
               </div>
-              <div className="space-y-1">
-                <h2
-                  id="signout-dialog-title"
-                  className="font-sans text-lg font-semibold text-[#1D1D1F] dark:text-[#F5F5F7]"
-                >
-                  Ești sigur că vrei să te deconectezi?
-                </h2>
-                <p className="text-xs text-[#6E6E73] dark:text-[#A1A1A6] leading-relaxed">
-                  Comenzile, adresele salvate și produsele din coșul tău rămân păstrate în siguranță în cont.
-                </p>
-              </div>
-            </div>
 
-            <div className="flex items-center justify-end gap-2.5 pt-1">
-              <button
-                type="button"
-                disabled={isSigningOut}
-                onClick={() => setIsSignOutModalOpen(false)}
-                className="min-h-[42px] px-4 py-2 rounded-xl border border-[#D2D2D7] dark:border-white/15 bg-transparent hover:bg-stone-100 dark:hover:bg-white/10 text-xs font-medium text-[#1D1D1F] dark:text-[#F5F5F7] transition-colors cursor-pointer touch-manipulation"
-              >
-                Anulează
-              </button>
-              <button
-                type="button"
-                disabled={isSigningOut}
-                onClick={handleSignOut}
-                className="min-h-[42px] px-5 py-2 rounded-xl bg-red-600 hover:bg-red-700 disabled:opacity-50 text-white text-xs font-semibold transition-all active:scale-[0.98] cursor-pointer touch-manipulation flex items-center gap-2"
-              >
-                {isSigningOut ? 'Se deconectează...' : 'Deconectează-mă'}
-              </button>
+              <div className="flex items-center justify-end gap-2.5 pt-1">
+                <button
+                  type="button"
+                  disabled={isSigningOut}
+                  onClick={() => setIsSignOutModalOpen(false)}
+                  className="min-h-[42px] px-4 py-2 rounded-xl border border-[#D2D2D7] dark:border-white/15 bg-transparent hover:bg-stone-100 dark:hover:bg-white/10 text-xs font-medium text-[#1D1D1F] dark:text-[#F5F5F7] transition-colors cursor-pointer touch-manipulation"
+                >
+                  Anulează
+                </button>
+                <button
+                  type="button"
+                  disabled={isSigningOut}
+                  onClick={handleSignOut}
+                  className="min-h-[42px] px-5 py-2 rounded-xl bg-red-600 hover:bg-red-700 disabled:opacity-50 text-white text-xs font-semibold transition-all active:scale-[0.98] cursor-pointer touch-manipulation flex items-center gap-2"
+                >
+                  {isSigningOut ? 'Se deconectează...' : 'Deconectează-mă'}
+                </button>
+              </div>
             </div>
-          </div>
-        </div>
-      )}
+          </div>,
+          document.body
+        )}
     </div>
   );
 }
