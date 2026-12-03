@@ -484,9 +484,14 @@ export default function Navbar() {
               </button>
             </div>
 
-            {/* Theme toggle in mobile drawer */}
-            <div className="my-4 p-3 rounded-xl bg-stone-50 dark:bg-obsidian-950 border border-stone-200 dark:border-zinc-800 flex items-center justify-between shadow-sm">
-              <div className="flex items-center gap-2">
+            {/* Theme toggle in mobile drawer (entire card is clickable) */}
+            <button
+              type="button"
+              onClick={toggleTheme}
+              className="w-full my-4 p-3.5 min-h-[48px] rounded-xl bg-stone-50 dark:bg-obsidian-950 [@media(hover:hover)]:hover:bg-stone-100 dark:[@media(hover:hover)]:hover:bg-zinc-900 border border-stone-200 dark:border-zinc-800 flex items-center justify-between shadow-sm transition-all active:scale-[0.98] touch-manipulation cursor-pointer text-left"
+              aria-label={`Comută pe modul ${theme === 'dark' ? 'luminos' : 'întunecat'}`}
+            >
+              <div className="flex items-center gap-2.5">
                 {theme === 'dark' ? (
                   <Moon className="w-4 h-4 text-teal-400" />
                 ) : (
@@ -496,13 +501,15 @@ export default function Navbar() {
                   {theme === 'dark' ? 'Mod Dark (Obsidian)' : 'Mod Light (Fildeș)'}
                 </span>
               </div>
-              <button
-                onClick={toggleTheme}
-                className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-teal-800 hover:bg-teal-700 text-white text-xs font-mono font-bold transition-all shadow-sm active:scale-95"
+              <span
+                aria-hidden="true"
+                className={`w-10 h-6 rounded-full p-0.5 transition-colors flex items-center flex-shrink-0 ${
+                  theme === 'dark' ? 'bg-teal-700 justify-end' : 'bg-stone-300 justify-start'
+                }`}
               >
-                <span>Schimbă</span>
-              </button>
-            </div>
+                <span className="w-5 h-5 rounded-full bg-white shadow-sm" />
+              </span>
+            </button>
 
             {/* Quick direct links */}
             <div className="mt-3 flex flex-col space-y-2.5">
