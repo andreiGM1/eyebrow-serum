@@ -19,7 +19,7 @@ import {
 import { useCart } from '@/lib/store/cart-context';
 import { addOrderToStore } from '@/lib/store/products-store';
 import { Order, OrderItem } from '@/lib/types';
-import ApplePayButton from '@/components/checkout/ApplePayButton';
+import GooglePayButton from '@/components/checkout/GooglePayButton';
 
 export default function CheckoutPage() {
   const router = useRouter();
@@ -183,7 +183,7 @@ export default function CheckoutPage() {
     }
   };
 
-  const handleApplePaySuccess = (details: {
+  const handleGooglePaySuccess = (details: {
     payerName?: string;
     payerEmail?: string;
     payerPhone?: string;
@@ -206,8 +206,8 @@ export default function CheckoutPage() {
       total_price: item.product.price * item.quantity,
     }));
 
-    const customerName = details.payerName || formData.fullName || 'Client Apple Pay';
-    const customerEmail = details.payerEmail || formData.email || 'client.applepay@icloud.com';
+    const customerName = details.payerName || formData.fullName || 'Client Google Pay';
+    const customerEmail = details.payerEmail || formData.email || 'client.googlepay@gmail.com';
     const customerPhone = details.payerPhone || formData.phone || '+40 722 000 888';
 
     const newOrder: Order = {
@@ -215,16 +215,16 @@ export default function CheckoutPage() {
       order_number: `EVI-2026-${orderNumberSeq}`,
       invoice_series: 'EVI-SER',
       invoice_number: invoiceNumber,
-      user_id: 'usr-applepay-' + Date.now(),
+      user_id: 'usr-googlepay-' + Date.now(),
       status: 'paid',
       payment_status: 'paid',
-      payment_intent_id: details.paymentMethodId || `pi_apple_pay_${Date.now()}`,
+      payment_intent_id: details.paymentMethodId || `pi_google_pay_${Date.now()}`,
       customer_name: customerName,
       customer_email: customerEmail,
       customer_phone: customerPhone,
       shipping_address: {
         fullName: customerName,
-        street: formData.street || 'Str. Nicolae Bălcescu 21 (Apple Pay Verified)',
+        street: formData.street || 'Str. Nicolae Bălcescu 21 (Google Pay Verified)',
         city: formData.city || 'București',
         county: formData.county || 'Sector 1',
         postalCode: formData.postalCode || '010098',
@@ -237,7 +237,7 @@ export default function CheckoutPage() {
       tax_amount: taxAmount,
       total,
       coupon_code: appliedCoupon ? appliedCoupon.code : undefined,
-      notes: formData.notes ? `${formData.notes} • Plată Apple Pay` : 'Plată securizată Apple Pay',
+      notes: formData.notes ? `${formData.notes} • Plată Google Pay` : 'Plată securizată Google Pay',
       items: orderItems,
       created_at: new Date().toISOString(),
     };
@@ -471,22 +471,22 @@ export default function CheckoutPage() {
                   <span>3. Plată Electronică Securizată (Stripe)</span>
                 </h2>
                 <span className="text-[11px] font-mono uppercase bg-teal-800/10 text-teal-900 dark:text-teal-300 border border-teal-700/30 px-2.5 py-0.5 rounded-full font-bold">
-                  Card Bancar &amp; Apple Pay
+                  Card Bancar &amp; Google Pay
                 </span>
               </div>
 
-              {/* Express Checkout: Apple Pay Button */}
+              {/* Express Checkout: Google Pay Button */}
               <div className="space-y-2">
                 <div className="text-xs font-mono text-stone-600 dark:text-zinc-400 font-semibold flex items-center justify-between">
                   <span>Plată Rapidă 1-Click:</span>
                   <span className="text-[10px] text-emerald-600 dark:text-emerald-400 font-sans font-bold flex items-center gap-1">
                     <CheckCircle2 className="w-3 h-3" />
-                    Apple Pay Activ
+                    Google Pay Activ
                   </span>
                 </div>
-                <ApplePayButton
+                <GooglePayButton
                   totalAmount={total}
-                  onSuccess={handleApplePaySuccess}
+                  onSuccess={handleGooglePaySuccess}
                   onError={(err) => setErrorMsg(err)}
                 />
               </div>

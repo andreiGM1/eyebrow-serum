@@ -216,7 +216,7 @@ export default function Footer() {
             Prețurile includ TVA (19%).
           </p>
           <div className="flex items-center gap-4 text-[11px]">
-            <span>Plăți Securizate SSL 256-bit • Stripe & Apple Pay</span>
+            <span>Plăți Securizate SSL 256-bit • Stripe &amp; Google Pay</span>
             <span>•</span>
             <span>Next.js 15 & Supabase</span>
             <span>•</span>
