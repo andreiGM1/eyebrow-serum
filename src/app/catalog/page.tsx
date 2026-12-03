@@ -1,20 +1,32 @@
 'use client';
 
 import React, { useState, useMemo, useEffect, Suspense } from 'react';
+import Link from 'next/link';
+import Image from 'next/image';
 import { useSearchParams, useRouter } from 'next/navigation';
 import {
-  Filter,
   SlidersHorizontal,
   ArrowUpDown,
   Search,
   RotateCcw,
   X,
   Check,
+  ShoppingBag,
+  ArrowRight,
+  Star,
+  ShieldCheck,
   Sparkles,
 } from 'lucide-react';
 import ProductCard from '@/components/product/ProductCard';
-import { INITIAL_PRODUCTS, INITIAL_CATEGORIES } from '@/lib/data';
+import { INITIAL_CATEGORIES } from '@/lib/data';
 import { useProductsStore } from '@/lib/store/products-store';
+import { useCart } from '@/lib/store/cart-context';
+
+const FLAGSHIP_SERUM_ID = 'p1111111-1111-1111-1111-111111111111';
+const SERUM_BUNDLE_CATEGORY_IDS = new Set([
+  'c1111111-1111-1111-1111-111111111111', // Seruri Active
+  'c3333333-3333-3333-3333-333333333333', // Pachete Tratament cu Ser
+]);
 
 function CatalogContent() {
   const router = useRouter();
@@ -22,20 +34,19 @@ function CatalogContent() {
   const categoryParam = searchParams.get('category') || 'all';
 
   const { products } = useProductsStore();
+  const { addItem, openCart } = useCart();
+
   const [selectedCategory, setSelectedCategory] = useState<string>(categoryParam);
   const [searchQuery, setSearchQuery] = useState('');
   const [sortBy, setSortBy] = useState<'featured' | 'price-asc' | 'price-desc' | 'rating'>('featured');
   const [maxPrice, setMaxPrice] = useState<number>(500);
-
-  // Mobile Bottom Sheet Filter Drawer State
   const [isMobileFilterOpen, setIsMobileFilterOpen] = useState(false);
+  const [flagshipAdded, setFlagshipAdded] = useState(false);
 
-  // Synchronize category filter whenever URL search params change
   useEffect(() => {
     setSelectedCategory(categoryParam);
   }, [categoryParam]);
 
-  // Lock body scroll when mobile filter drawer is open
   useEffect(() => {
     if (isMobileFilterOpen) {
       document.body.style.overflow = 'hidden';
@@ -56,20 +67,23 @@ function CatalogContent() {
     }
   };
 
-  // Filter & sort logic
+  const flagshipSerum = useMemo(
+    () =>
+      products.find((p) => p.id === FLAGSHIP_SERUM_ID) ||
+      products.find((p) => p.slug === 'mag-evergrow-lash-brow-serum-3ml') ||
+      products[0],
+    [products]
+  );
+
+  // Filtered & sorted full list
   const filteredProducts = useMemo(() => {
     return products
       .filter((p) => {
-        // Category match
         if (selectedCategory !== 'all') {
           const cat = INITIAL_CATEGORIES.find((c) => c.slug === selectedCategory);
           if (cat && p.category_id !== cat.id) return false;
         }
-
-        // Price filter
         if (p.price > maxPrice) return false;
-
-        // Search match
         if (searchQuery.trim()) {
           const q = searchQuery.toLowerCase();
           const match =
@@ -78,13 +92,15 @@ function CatalogContent() {
             p.full_inci.toLowerCase().includes(q);
           if (!match) return false;
         }
-
         return true;
       })
       .sort((a, b) => {
         if (sortBy === 'price-asc') return a.price - b.price;
         if (sortBy === 'price-desc') return b.price - a.price;
         if (sortBy === 'rating') return b.rating - a.rating;
+        // Always prioritize 3 ml flagship serum first when on featured sort
+        if (a.id === FLAGSHIP_SERUM_ID) return -1;
+        if (b.id === FLAGSHIP_SERUM_ID) return 1;
         return (b.is_featured ? 1 : 0) - (a.is_featured ? 1 : 0);
       });
   }, [products, selectedCategory, searchQuery, sortBy, maxPrice]);
@@ -95,6 +111,31 @@ function CatalogContent() {
     (maxPrice < 500 ? 1 : 0) +
     (sortBy !== 'featured' ? 1 : 0);
 
+  const isDefaultCatalogView =
+    selectedCategory === 'all' &&
+    !searchQuery.trim() &&
+    maxPrice === 500 &&
+    sortBy === 'featured';
+
+  // Split products below the 3 ml spotlight into:
+  // 1) Other Serums & Treatment Packs
+  // 2) Complementary Routine & Accessories
+  const otherSerumsAndPacks = useMemo(
+    () =>
+      products.filter(
+        (p) => p.id !== flagshipSerum?.id && SERUM_BUNDLE_CATEGORY_IDS.has(p.category_id)
+      ),
+    [products, flagshipSerum?.id]
+  );
+
+  const complementaryProducts = useMemo(
+    () =>
+      products.filter(
+        (p) => p.id !== flagshipSerum?.id && !SERUM_BUNDLE_CATEGORY_IDS.has(p.category_id)
+      ),
+    [products, flagshipSerum?.id]
+  );
+
   const resetFilters = () => {
     setSelectedCategory('all');
     setSearchQuery('');
@@ -103,64 +144,193 @@ function CatalogContent() {
     router.push('/catalog', { scroll: false });
   };
 
+  const handleAddFlagship = () => {
+    if (!flagshipSerum || flagshipSerum.stock <= 0) return;
+    addItem(flagshipSerum, 1);
+    setFlagshipAdded(true);
+    setTimeout(() => {
+      setFlagshipAdded(false);
+      openCart();
+    }, 550);
+  };
+
   return (
-    <div className="min-h-screen bg-[#FAF8F5] dark:bg-obsidian-950 text-stone-900 dark:text-foreground py-6 sm:py-12 px-3 sm:px-6 lg:px-8 transition-colors">
-      <div className="max-w-7xl mx-auto space-y-5 sm:space-y-8">
-        
-        {/* Header */}
-        <div className="text-center max-w-3xl mx-auto space-y-2 sm:space-y-3">
-          <span className="text-[11px] sm:text-xs font-mono uppercase tracking-[0.2em] sm:tracking-[0.25em] text-teal-800 dark:text-teal-400 font-semibold">
-            EVERGREEN &amp; ISLE • NATURAL SKINCARE
-          </span>
-          <h1 className="font-serif text-2xl sm:text-4xl font-bold text-stone-950 dark:text-white">
-            Tratamente Botanice pentru Regenerarea Sprâncenelor
-          </h1>
-          <p className="text-xs sm:text-sm text-stone-600 dark:text-zinc-400 max-w-xl mx-auto">
-            Formule concentrate de lux, 100% active, realizate în micro-loturi proaspete în atelierul nostru.
+    <div className="min-h-screen bg-white dark:bg-black text-[#1D1D1F] dark:text-[#F5F5F7] py-8 sm:py-14 px-4 sm:px-6 lg:px-8 transition-colors">
+      <div className="max-w-7xl mx-auto space-y-10 sm:space-y-14">
+        {/* Clean Apple Catalog Header */}
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-6 border-b border-[#D2D2D7] dark:border-white/15">
+          <div className="space-y-1.5">
+            <span className="text-xs font-semibold uppercase tracking-wider text-[#0071E3] dark:text-[#2997FF] block">
+              EVERGREEN &amp; ISLE • Catalog
+            </span>
+            <h1 className="font-sans text-3xl sm:text-5xl font-semibold tracking-tight">
+              Formula principală și rutina completă.
+            </h1>
+          </div>
+          <p className="text-sm sm:text-base text-[#6E6E73] dark:text-[#A1A1A6] max-w-md">
+            Începe cu serul de 3 ml fără prostaglandine și completează tratamentul cu elixirul intensiv sau accesoriile dedicate.
           </p>
         </div>
 
-        {/* ─────────────────────────────────────────────────────────────
-            MOBILE COMPACT FILTER BAR & TRIGGER (Screens < 640px)
-           ───────────────────────────────────────────────────────────── */}
+        {/* FLAGSHIP SPOTLIGHT: SERUM 3 ML (Shown in default view or Serums view without restrictive filters) */}
+        {flagshipSerum &&
+          (selectedCategory === 'all' || selectedCategory === 'seruri-active') &&
+          !searchQuery.trim() &&
+          flagshipSerum.price <= maxPrice && (
+            <section
+              aria-label="Produsul principal - Ser 3 ml"
+              className="bg-[#F5F5F7] dark:bg-[#1C1C1E] rounded-3xl overflow-hidden border border-[#D2D2D7]/70 dark:border-white/10"
+            >
+              <div className="grid grid-cols-1 lg:grid-cols-12 items-center">
+                {/* Left Image */}
+                <div className="lg:col-span-5 relative aspect-square w-full bg-[#ECECEE] dark:bg-black/40 overflow-hidden">
+                  <Image
+                    src={flagshipSerum.images[0] || '/images/mag-evergrow-bottle.png'}
+                    alt={flagshipSerum.name}
+                    fill
+                    priority
+                    sizes="(max-width: 1024px) 100vw, 42vw"
+                    className="object-cover scale-[1.06]"
+                  />
+                  <div className="absolute top-4 left-4 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/90 dark:bg-black/75 backdrop-blur-md text-[11px] font-semibold text-[#1D1D1F] dark:text-[#F5F5F7] shadow-sm">
+                    <Sparkles className="w-3.5 h-3.5 text-[#0071E3] dark:text-[#2997FF]" />
+                    <span>Produs Principal • Bestseller</span>
+                  </div>
+                </div>
+
+                {/* Right Content */}
+                <div className="lg:col-span-7 p-6 sm:p-10 lg:p-12 space-y-6">
+                  <div className="space-y-2.5">
+                    <div className="flex flex-wrap items-center gap-3 text-xs text-[#6E6E73] dark:text-[#A1A1A6]">
+                      <span className="font-semibold text-[#BF4800] dark:text-[#FF9F0A] uppercase tracking-wider">
+                        Cură 90 de zile • 3 ml
+                      </span>
+                      <span>•</span>
+                      <span className="inline-flex items-center gap-1 text-[#1D1D1F] dark:text-[#F5F5F7] font-medium">
+                        <Star className="w-3.5 h-3.5 fill-amber-500 text-amber-500" />
+                        {flagshipSerum.rating.toFixed(2)} ({flagshipSerum.review_count} recenzii)
+                      </span>
+                    </div>
+
+                    <h2 className="font-sans text-2xl sm:text-4xl font-semibold tracking-tight leading-tight">
+                      {flagshipSerum.name}
+                    </h2>
+
+                    <p className="text-sm sm:text-base text-[#6E6E73] dark:text-[#A1A1A6] leading-relaxed max-w-2xl">
+                      {flagshipSerum.short_description}
+                    </p>
+                  </div>
+
+                  {/* Key Highlights */}
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs sm:text-sm">
+                    {[
+                      'Ricin Virgin (85–90% acid ricinoleic)',
+                      'Rozmarin Bio & Jojoba presată la rece',
+                      'Vitamina E activă fără prostaglandine',
+                      'Aplicator roll-on precis din oțel',
+                    ].map((point) => (
+                      <div key={point} className="flex items-center gap-2">
+                        <Check className="w-4 h-4 text-emerald-600 dark:text-emerald-400 flex-shrink-0" />
+                        <span>{point}</span>
+                      </div>
+                    ))}
+                  </div>
+
+                  {/* Price & Actions */}
+                  <div className="pt-4 border-t border-[#D2D2D7] dark:border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div>
+                      <div className="flex items-baseline gap-2.5">
+                        <span className="font-sans text-3xl font-semibold tabular-nums">
+                          {flagshipSerum.price.toFixed(2)} RON
+                        </span>
+                        {flagshipSerum.compare_at_price && (
+                          <span className="text-sm text-[#6E6E73] line-through tabular-nums">
+                            {flagshipSerum.compare_at_price.toFixed(2)} RON
+                          </span>
+                        )}
+                      </div>
+                      <span className="text-xs text-[#6E6E73] dark:text-[#A1A1A6] flex items-center gap-1.5 mt-0.5">
+                        <ShieldCheck className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
+                        În stoc • Livrare 24–48h prin curier sau Easybox
+                      </span>
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-3">
+                      <button
+                        type="button"
+                        onClick={handleAddFlagship}
+                        disabled={flagshipSerum.stock <= 0}
+                        className={`min-h-[48px] px-6 py-3 rounded-xl font-medium text-sm transition-all flex items-center justify-center gap-2 active:scale-[0.98] touch-manipulation cursor-pointer ${
+                          flagshipAdded
+                            ? 'bg-emerald-600 text-white'
+                            : 'bg-[#0071E3] hover:bg-[#0077ED] text-white'
+                        }`}
+                      >
+                        {flagshipAdded ? (
+                          <>
+                            <Check className="w-4 h-4" />
+                            <span>Adăugat în coș</span>
+                          </>
+                        ) : (
+                          <>
+                            <ShoppingBag className="w-4 h-4" />
+                            <span>Adaugă în coș</span>
+                          </>
+                        )}
+                      </button>
+
+                      <Link
+                        href={`/product/${flagshipSerum.slug}`}
+                        className="min-h-[48px] px-5 py-3 rounded-xl border border-[#D2D2D7] dark:border-white/15 bg-white dark:bg-black/40 hover:border-[#86868B] font-medium text-sm transition-colors flex items-center justify-center gap-1.5"
+                      >
+                        <span>Detalii &amp; pachete</span>
+                        <ArrowRight className="w-4 h-4" />
+                      </Link>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </section>
+          )}
+
+        {/* COMPACT MOBILE FILTER BAR */}
         <div className="sm:hidden space-y-3">
           <div className="flex items-center gap-2">
-            {/* Search Input */}
             <div className="relative flex-1">
-              <Search className="w-4 h-4 text-stone-400 dark:text-zinc-500 absolute left-3.5 top-1/2 -translate-y-1/2" />
+              <Search className="w-4 h-4 text-[#86868B] absolute left-3.5 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
                 placeholder="Caută ser sau ingredient..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full bg-white dark:bg-obsidian-900 border border-stone-300 dark:border-zinc-800 rounded-xl pl-9 pr-3 py-2.5 text-base text-stone-900 dark:text-white placeholder-stone-400 focus:outline-none focus:border-teal-800"
+                className="w-full bg-[#F5F5F7] dark:bg-[#1C1C1E] border border-[#D2D2D7] dark:border-white/15 rounded-xl pl-10 pr-3 py-2.5 text-base focus:outline-none focus:border-[#0071E3]"
               />
             </div>
 
-            {/* Filter Drawer Trigger Button (≥44px Touch Target) */}
             <button
+              type="button"
               onClick={() => setIsMobileFilterOpen(true)}
-              className="min-h-[44px] px-3.5 py-2.5 rounded-xl bg-white dark:bg-obsidian-900 border border-stone-300 dark:border-zinc-800 text-stone-800 dark:text-zinc-200 font-semibold text-xs flex items-center gap-2 active:scale-95 touch-manipulation shadow-sm cursor-pointer"
+              className="min-h-[44px] px-3.5 py-2.5 rounded-xl bg-[#F5F5F7] dark:bg-[#1C1C1E] border border-[#D2D2D7] dark:border-white/15 font-medium text-xs flex items-center gap-2 active:scale-95 touch-manipulation cursor-pointer"
               aria-label="Deschide opțiunile de filtrare și sortare"
             >
-              <SlidersHorizontal className="w-4 h-4 text-teal-700 dark:text-teal-400" />
+              <SlidersHorizontal className="w-4 h-4 text-[#0071E3] dark:text-[#2997FF]" />
               <span>Filtre</span>
               {activeFiltersCount > 0 && (
-                <span className="w-5 h-5 rounded-full bg-teal-800 text-white text-[10px] font-bold flex items-center justify-center">
+                <span className="w-5 h-5 rounded-full bg-[#0071E3] text-white text-[10px] font-bold flex items-center justify-center">
                   {activeFiltersCount}
                 </span>
               )}
             </button>
           </div>
 
-          {/* Quick Horizontal Categories Carousel */}
-          <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-1 -mx-2 px-2 touch-manipulation">
+          <div className="flex items-center gap-2 overflow-x-auto no-scrollbar py-1 touch-manipulation">
             <button
+              type="button"
               onClick={() => handleCategorySelect('all')}
-              className={`min-h-[38px] px-3.5 py-1.5 rounded-full text-xs font-medium whitespace-nowrap flex-shrink-0 transition-all cursor-pointer ${
+              className={`min-h-[38px] px-4 py-1.5 rounded-full text-xs font-medium whitespace-nowrap flex-shrink-0 transition-all cursor-pointer ${
                 selectedCategory === 'all'
-                  ? 'bg-teal-800 text-white font-bold shadow-md shadow-teal-900/20'
-                  : 'bg-white dark:bg-obsidian-900 border border-stone-200 dark:border-zinc-800 text-stone-700 dark:text-zinc-300'
+                  ? 'bg-[#1D1D1F] dark:bg-white text-white dark:text-black'
+                  : 'bg-[#F5F5F7] dark:bg-[#1C1C1E] text-[#6E6E73] dark:text-[#A1A1A6]'
               }`}
             >
               Toate
@@ -168,11 +338,12 @@ function CatalogContent() {
             {INITIAL_CATEGORIES.map((cat) => (
               <button
                 key={cat.id}
+                type="button"
                 onClick={() => handleCategorySelect(cat.slug)}
-                className={`min-h-[38px] px-3.5 py-1.5 rounded-full text-xs font-medium whitespace-nowrap flex-shrink-0 transition-all cursor-pointer ${
+                className={`min-h-[38px] px-4 py-1.5 rounded-full text-xs font-medium whitespace-nowrap flex-shrink-0 transition-all cursor-pointer ${
                   selectedCategory === cat.slug
-                    ? 'bg-teal-800 text-white font-bold shadow-md shadow-teal-900/20'
-                    : 'bg-white dark:bg-obsidian-900 border border-stone-200 dark:border-zinc-800 text-stone-700 dark:text-zinc-300'
+                    ? 'bg-[#1D1D1F] dark:bg-white text-white dark:text-black'
+                    : 'bg-[#F5F5F7] dark:bg-[#1C1C1E] text-[#6E6E73] dark:text-[#A1A1A6]'
                 }`}
               >
                 {cat.name}
@@ -181,43 +352,37 @@ function CatalogContent() {
           </div>
         </div>
 
-        {/* ─────────────────────────────────────────────────────────────
-            DESKTOP INLINE FILTER BAR (Screens >= 640px)
-           ───────────────────────────────────────────────────────────── */}
-        <div className="hidden sm:block bg-white dark:bg-obsidian-900 border border-stone-200 dark:border-zinc-800 rounded-2xl p-4 sm:p-6 shadow-sm dark:shadow-xl space-y-4 transition-colors">
-          <div className="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4 items-center">
-            
-            {/* Search input */}
+        {/* DESKTOP FILTER & CATEGORY BAR */}
+        <div className="hidden sm:block bg-[#F5F5F7] dark:bg-[#1C1C1E] rounded-2xl p-5 space-y-4">
+          <div className="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-4 gap-4 items-center">
             <div className="relative sm:col-span-2">
-              <Search className="w-4 h-4 text-stone-400 dark:text-zinc-500 absolute left-3.5 top-1/2 -translate-y-1/2" />
+              <Search className="w-4 h-4 text-[#86868B] absolute left-3.5 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
                 placeholder="Caută ser, accesoriu sau ingredient..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full bg-stone-50 dark:bg-obsidian-950 border border-stone-300 dark:border-zinc-800 rounded-xl pl-10 pr-4 py-2.5 text-xs text-stone-900 dark:text-white placeholder-stone-400 dark:placeholder-zinc-500 focus:outline-none focus:border-teal-700"
+                className="w-full bg-white dark:bg-black/40 border border-[#D2D2D7] dark:border-white/15 rounded-xl pl-10 pr-4 py-2.5 text-sm focus:outline-none focus:border-[#0071E3]"
               />
             </div>
 
-            {/* Sort selector */}
             <div className="flex items-center gap-2">
-              <ArrowUpDown className="w-4 h-4 text-stone-400 dark:text-zinc-500 flex-shrink-0" />
+              <ArrowUpDown className="w-4 h-4 text-[#86868B] flex-shrink-0" />
               <select
                 value={sortBy}
                 onChange={(e) => setSortBy(e.target.value as any)}
-                className="w-full bg-stone-50 dark:bg-obsidian-950 border border-stone-300 dark:border-zinc-800 rounded-xl px-3 py-2.5 text-xs text-stone-900 dark:text-white focus:outline-none focus:border-teal-700"
+                className="w-full bg-white dark:bg-black/40 border border-[#D2D2D7] dark:border-white/15 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:border-[#0071E3]"
               >
-                <option value="featured">Sortare: Recomandate (Bestsellers)</option>
-                <option value="rating">Sortare: Cele mai apreciate (Rating)</option>
+                <option value="featured">Sortare: Recomandate</option>
+                <option value="rating">Sortare: Cele mai apreciate</option>
                 <option value="price-asc">Sortare: Preț crescător</option>
                 <option value="price-desc">Sortare: Preț descrescător</option>
               </select>
             </div>
 
-            {/* Price filter slider */}
             <div className="flex items-center gap-3">
-              <div className="text-xs text-stone-600 dark:text-zinc-400 font-mono flex-shrink-0">
-                Max: <strong className="text-teal-800 dark:text-teal-400">{maxPrice} RON</strong>
+              <div className="text-xs text-[#6E6E73] dark:text-[#A1A1A6] flex-shrink-0 tabular-nums">
+                Max: <strong className="text-[#1D1D1F] dark:text-white">{maxPrice} RON</strong>
               </div>
               <input
                 type="range"
@@ -226,32 +391,33 @@ function CatalogContent() {
                 step="10"
                 value={maxPrice}
                 onChange={(e) => setMaxPrice(Number(e.target.value))}
-                className="w-full h-1.5 bg-stone-200 dark:bg-zinc-800 rounded-lg appearance-none cursor-pointer accent-teal-800"
+                className="w-full h-1.5 bg-[#D2D2D7] dark:bg-white/20 rounded-lg appearance-none cursor-pointer accent-[#0071E3]"
               />
             </div>
           </div>
 
-          {/* Categories Pill Tabs */}
-          <div className="flex items-center gap-2 pt-2 border-t border-stone-200 dark:border-zinc-800/80 overflow-x-auto no-scrollbar py-1 sm:flex-wrap">
+          <div className="flex items-center gap-2 pt-3 border-t border-[#D2D2D7] dark:border-white/10 flex-wrap">
             <button
+              type="button"
               onClick={() => handleCategorySelect('all')}
-              className={`px-3.5 py-1.5 rounded-full text-xs font-medium whitespace-nowrap flex-shrink-0 transition-all cursor-pointer ${
+              className={`px-4 py-1.5 rounded-full text-xs font-medium transition-all cursor-pointer ${
                 selectedCategory === 'all'
-                  ? 'bg-teal-800 text-white font-bold shadow-md shadow-teal-900/20'
-                  : 'bg-stone-100 dark:bg-obsidian-950 border border-stone-200 dark:border-zinc-800 text-stone-700 dark:text-zinc-400 hover:text-stone-950 dark:hover:text-white hover:border-stone-300 dark:hover:border-zinc-700'
+                  ? 'bg-[#1D1D1F] dark:bg-white text-white dark:text-black'
+                  : 'bg-white dark:bg-black/40 border border-[#D2D2D7] dark:border-white/15 text-[#6E6E73] dark:text-[#A1A1A6] hover:text-[#1D1D1F] dark:hover:text-white'
               }`}
             >
-              Toate Categoriile
+              Toate produsele
             </button>
 
             {INITIAL_CATEGORIES.map((cat) => (
               <button
                 key={cat.id}
+                type="button"
                 onClick={() => handleCategorySelect(cat.slug)}
-                className={`px-3.5 py-1.5 rounded-full text-xs font-medium whitespace-nowrap flex-shrink-0 transition-all cursor-pointer ${
+                className={`px-4 py-1.5 rounded-full text-xs font-medium transition-all cursor-pointer ${
                   selectedCategory === cat.slug
-                    ? 'bg-teal-800 text-white font-bold shadow-md shadow-teal-900/20'
-                    : 'bg-stone-100 dark:bg-obsidian-950 border border-stone-200 dark:border-zinc-800 text-stone-700 dark:text-zinc-400 hover:text-stone-950 dark:hover:text-white hover:border-stone-300 dark:border-zinc-700'
+                    ? 'bg-[#1D1D1F] dark:bg-white text-white dark:text-black'
+                    : 'bg-white dark:bg-black/40 border border-[#D2D2D7] dark:border-white/15 text-[#6E6E73] dark:text-[#A1A1A6] hover:text-[#1D1D1F] dark:hover:text-white'
                 }`}
               >
                 {cat.name}
@@ -260,8 +426,9 @@ function CatalogContent() {
 
             {activeFiltersCount > 0 && (
               <button
+                type="button"
                 onClick={resetFilters}
-                className="ml-auto text-xs text-stone-500 dark:text-zinc-400 hover:text-red-500 dark:hover:text-red-400 flex items-center gap-1 font-mono transition-colors whitespace-nowrap flex-shrink-0 pl-2"
+                className="ml-auto text-xs text-[#0071E3] dark:text-[#2997FF] hover:underline flex items-center gap-1 cursor-pointer pl-2"
               >
                 <RotateCcw className="w-3.5 h-3.5" />
                 <span>Resetează</span>
@@ -270,97 +437,141 @@ function CatalogContent() {
           </div>
         </div>
 
-        {/* Results Counter */}
-        <div className="flex items-center justify-between text-xs font-mono text-stone-600 dark:text-zinc-400 px-1">
-          <span>
-            Afișăm <strong className="text-stone-950 dark:text-white">{filteredProducts.length}</strong> produse
-          </span>
-          <span className="hidden sm:inline">Livrare în 24-48h prin curier rapid</span>
-        </div>
+        {/* STRUCTURED DEFAULT VIEW: 1. OTHER SERUMS & BUNDLES -> 2. COMPLEMENTARY PRODUCTS */}
+        {isDefaultCatalogView ? (
+          <div className="space-y-14">
+            {/* Group 1: Other Serums & Treatment Sets */}
+            {otherSerumsAndPacks.length > 0 && (
+              <section className="space-y-6">
+                <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 pb-3 border-b border-[#D2D2D7] dark:border-white/15">
+                  <div>
+                    <h2 className="font-sans text-2xl sm:text-3xl font-semibold tracking-tight">
+                      Celelalte seruri &amp; cure intensive
+                    </h2>
+                    <p className="text-sm text-[#6E6E73] dark:text-[#A1A1A6] mt-0.5">
+                      Formule nocturne concentrate și pachete extinse de 6 luni.
+                    </p>
+                  </div>
+                  <span className="text-xs text-[#6E6E73] dark:text-[#A1A1A6] tabular-nums">
+                    {otherSerumsAndPacks.length} produse
+                  </span>
+                </div>
 
-        {/* Product Grid */}
-        {filteredProducts.length === 0 ? (
-          <div className="py-16 sm:py-20 text-center bg-white dark:bg-obsidian-900 border border-stone-200 dark:border-zinc-800 rounded-3xl p-6 sm:p-8 shadow-sm">
-            <SlidersHorizontal className="w-12 h-12 text-stone-400 dark:text-zinc-600 mx-auto mb-4" />
-            <h3 className="font-serif text-lg font-bold text-stone-950 dark:text-white">
-              Niciun produs nu corespunde filtrelor selectate
-            </h3>
-            <p className="text-xs text-stone-600 dark:text-zinc-400 mt-2 max-w-sm mx-auto">
-              Încearcă să resetezi căutarea sau filtrele de preț pentru a descoperi întreaga gamă EVERGREEN &amp; ISLE.
-            </p>
-            <button
-              onClick={resetFilters}
-              className="mt-6 min-h-[44px] px-6 py-2.5 rounded-full bg-teal-800 hover:bg-teal-700 text-white font-bold text-xs uppercase tracking-wider transition-colors shadow-md active:scale-95 touch-manipulation"
-            >
-              Resetează Toate Filtrele
-            </button>
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                  {otherSerumsAndPacks.map((product) => (
+                    <ProductCard key={product.id} product={product} />
+                  ))}
+                </div>
+              </section>
+            )}
+
+            {/* Group 2: Complementary Care & Accessories */}
+            {complementaryProducts.length > 0 && (
+              <section className="space-y-6">
+                <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 pb-3 border-b border-[#D2D2D7] dark:border-white/15">
+                  <div>
+                    <h2 className="font-sans text-2xl sm:text-3xl font-semibold tracking-tight">
+                      Produse complementare pentru rutină
+                    </h2>
+                    <p className="text-sm text-[#6E6E73] dark:text-[#A1A1A6] mt-0.5">
+                      Demachiere blândă, micro-stimulare și aplicatoare de precizie pentru absorbție maximă.
+                    </p>
+                  </div>
+                  <span className="text-xs text-[#6E6E73] dark:text-[#A1A1A6] tabular-nums">
+                    {complementaryProducts.length} produse
+                  </span>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                  {complementaryProducts.map((product) => (
+                    <ProductCard key={product.id} product={product} />
+                  ))}
+                </div>
+              </section>
+            )}
           </div>
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
-            {filteredProducts.map((product) => (
-              <ProductCard key={product.id} product={product} />
-            ))}
+          /* FILTERED / CATEGORY / SEARCH RESULTS VIEW */
+          <div className="space-y-6">
+            <div className="flex items-center justify-between text-xs text-[#6E6E73] dark:text-[#A1A1A6]">
+              <span>
+                Afișăm <strong className="text-[#1D1D1F] dark:text-white">{filteredProducts.length}</strong> produse
+              </span>
+              <span className="hidden sm:inline">Livrare 24–48h prin curier sau Easybox</span>
+            </div>
+
+            {filteredProducts.length === 0 ? (
+              <div className="py-16 text-center bg-[#F5F5F7] dark:bg-[#1C1C1E] rounded-3xl p-8">
+                <SlidersHorizontal className="w-10 h-10 text-[#86868B] mx-auto mb-3" />
+                <h3 className="font-sans text-lg font-semibold">
+                  Niciun produs nu corespunde filtrelor selectate
+                </h3>
+                <p className="text-sm text-[#6E6E73] dark:text-[#A1A1A6] mt-1 max-w-sm mx-auto">
+                  Resetează filtrele pentru a vedea întreaga gamă EVERGREEN &amp; ISLE.
+                </p>
+                <button
+                  type="button"
+                  onClick={resetFilters}
+                  className="mt-5 min-h-[44px] px-6 py-2.5 rounded-xl bg-[#0071E3] hover:bg-[#0077ED] text-white font-medium text-sm transition-colors cursor-pointer"
+                >
+                  Resetează filtrele
+                </button>
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                {filteredProducts.map((product) => (
+                  <ProductCard key={product.id} product={product} />
+                ))}
+              </div>
+            )}
           </div>
         )}
       </div>
 
-      {/* ─────────────────────────────────────────────────────────────
-          MOBILE BOTTOM SHEET FILTER DRAWER (CRO Ergonomic Sertar)
-         ───────────────────────────────────────────────────────────── */}
+      {/* MOBILE BOTTOM SHEET FILTER DRAWER */}
       {isMobileFilterOpen && (
         <div className="fixed inset-0 z-50 sm:hidden">
-          {/* Backdrop */}
           <div
             className="fixed inset-0 bg-black/60 backdrop-blur-sm transition-opacity animate-in fade-in"
             onClick={() => setIsMobileFilterOpen(false)}
           />
 
-          {/* Drawer sliding up */}
-          <div className="fixed inset-x-0 bottom-0 z-50 bg-white dark:bg-obsidian-950 rounded-t-3xl max-h-[85dvh] overflow-y-auto p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom,0px))] shadow-2xl space-y-5 animate-in slide-in-from-bottom duration-300 border-t border-stone-200 dark:border-teal-700/30">
-            
-            {/* Drawer Header */}
-            <div className="flex items-center justify-between pb-3 border-b border-stone-200 dark:border-zinc-800">
+          <div className="fixed inset-x-0 bottom-0 z-50 bg-white dark:bg-[#161618] rounded-t-3xl max-h-[85dvh] overflow-y-auto p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom,0px))] shadow-2xl space-y-5 animate-in slide-in-from-bottom duration-300 border-t border-[#D2D2D7] dark:border-white/15">
+            <div className="flex items-center justify-between pb-3 border-b border-[#D2D2D7] dark:border-white/10">
               <div className="flex items-center gap-2">
-                <SlidersHorizontal className="w-4 h-4 text-teal-800 dark:text-teal-400" />
-                <h3 className="font-serif font-bold text-base text-stone-950 dark:text-white">
-                  Filtrează &amp; Sortează
-                </h3>
+                <SlidersHorizontal className="w-4 h-4 text-[#0071E3]" />
+                <h3 className="font-sans font-semibold text-base">Filtrează &amp; Sortează</h3>
               </div>
               <button
+                type="button"
                 onClick={() => setIsMobileFilterOpen(false)}
-                className="min-w-[44px] min-h-[44px] flex items-center justify-center p-2 rounded-xl text-stone-500 dark:text-zinc-400 hover:text-stone-900 dark:hover:text-white transition-colors active:scale-95 touch-manipulation"
+                className="min-w-[44px] min-h-[44px] flex items-center justify-center p-2 rounded-full text-[#6E6E73] hover:text-[#1D1D1F] dark:hover:text-white"
                 aria-label="Închide sertarul de filtre"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
 
-            {/* Sort Order Selector */}
             <div className="space-y-2">
-              <label className="text-xs font-mono uppercase tracking-wider text-stone-600 dark:text-zinc-400 font-bold block">
+              <label className="text-xs font-medium text-[#6E6E73] dark:text-[#A1A1A6] block">
                 Sortare Produse
               </label>
               <select
                 value={sortBy}
                 onChange={(e) => setSortBy(e.target.value as any)}
-                className="w-full bg-stone-50 dark:bg-obsidian-900 border border-stone-300 dark:border-zinc-800 rounded-xl px-3.5 py-3 text-base text-stone-900 dark:text-white focus:outline-none focus:border-teal-800"
+                className="w-full bg-[#F5F5F7] dark:bg-[#1C1C1E] border border-[#D2D2D7] dark:border-white/15 rounded-xl px-3.5 py-3 text-base focus:outline-none focus:border-[#0071E3]"
               >
-                <option value="featured">Recomandate (Bestsellers)</option>
-                <option value="rating">Cele mai apreciate (Rating)</option>
+                <option value="featured">Recomandate</option>
+                <option value="rating">Cele mai apreciate</option>
                 <option value="price-asc">Preț crescător</option>
                 <option value="price-desc">Preț descrescător</option>
               </select>
             </div>
 
-            {/* Price Filter */}
             <div className="space-y-2">
-              <div className="flex justify-between items-center text-xs font-mono">
-                <span className="uppercase tracking-wider text-stone-600 dark:text-zinc-400 font-bold">
-                  Preț Maxim:
-                </span>
-                <span className="font-bold text-teal-800 dark:text-teal-300 text-sm">
-                  {maxPrice} RON
-                </span>
+              <div className="flex justify-between items-center text-xs">
+                <span className="font-medium text-[#6E6E73] dark:text-[#A1A1A6]">Preț Maxim</span>
+                <span className="font-semibold tabular-nums">{maxPrice} RON</span>
               </div>
               <input
                 type="range"
@@ -369,13 +580,12 @@ function CatalogContent() {
                 step="10"
                 value={maxPrice}
                 onChange={(e) => setMaxPrice(Number(e.target.value))}
-                className="w-full h-2 bg-stone-200 dark:bg-zinc-800 rounded-lg appearance-none cursor-pointer accent-teal-800"
+                className="w-full h-2 bg-[#D2D2D7] dark:bg-white/20 rounded-lg appearance-none cursor-pointer accent-[#0071E3]"
               />
             </div>
 
-            {/* Categories Selection */}
             <div className="space-y-2">
-              <label className="text-xs font-mono uppercase tracking-wider text-stone-600 dark:text-zinc-400 font-bold block">
+              <label className="text-xs font-medium text-[#6E6E73] dark:text-[#A1A1A6] block">
                 Categorie
               </label>
               <div className="grid grid-cols-2 gap-2">
@@ -384,12 +594,12 @@ function CatalogContent() {
                   onClick={() => handleCategorySelect('all')}
                   className={`min-h-[44px] p-2.5 rounded-xl border text-xs font-medium text-left transition-all flex items-center justify-between touch-manipulation ${
                     selectedCategory === 'all'
-                      ? 'border-teal-800 bg-teal-800/10 text-teal-900 dark:text-teal-200 font-bold'
-                      : 'border-stone-200 dark:border-zinc-800 bg-stone-50 dark:bg-obsidian-900 text-stone-700 dark:text-zinc-300'
+                      ? 'border-[#0071E3] bg-[#0071E3]/10 text-[#0071E3] dark:text-[#2997FF]'
+                      : 'border-[#D2D2D7] dark:border-white/15 bg-[#F5F5F7] dark:bg-[#1C1C1E]'
                   }`}
                 >
-                  <span>Toate Categoriile</span>
-                  {selectedCategory === 'all' && <Check className="w-4 h-4 text-teal-800 dark:text-teal-400" />}
+                  <span>Toate</span>
+                  {selectedCategory === 'all' && <Check className="w-4 h-4" />}
                 </button>
                 {INITIAL_CATEGORIES.map((cat) => (
                   <button
@@ -398,37 +608,35 @@ function CatalogContent() {
                     onClick={() => handleCategorySelect(cat.slug)}
                     className={`min-h-[44px] p-2.5 rounded-xl border text-xs font-medium text-left transition-all flex items-center justify-between touch-manipulation ${
                       selectedCategory === cat.slug
-                        ? 'border-teal-800 bg-teal-800/10 text-teal-900 dark:text-teal-200 font-bold'
-                        : 'border-stone-200 dark:border-zinc-800 bg-stone-50 dark:bg-obsidian-900 text-stone-700 dark:text-zinc-300'
+                        ? 'border-[#0071E3] bg-[#0071E3]/10 text-[#0071E3] dark:text-[#2997FF]'
+                        : 'border-[#D2D2D7] dark:border-white/15 bg-[#F5F5F7] dark:bg-[#1C1C1E]'
                     }`}
                   >
                     <span className="truncate">{cat.name}</span>
-                    {selectedCategory === cat.slug && <Check className="w-4 h-4 text-teal-800 dark:text-teal-400 flex-shrink-0" />}
+                    {selectedCategory === cat.slug && <Check className="w-4 h-4 flex-shrink-0" />}
                   </button>
                 ))}
               </div>
             </div>
 
-            {/* Actions: Apply & Reset */}
-            <div className="pt-3 border-t border-stone-200 dark:border-zinc-800 flex items-center gap-3">
+            <div className="pt-3 border-t border-[#D2D2D7] dark:border-white/10 flex items-center gap-3">
               <button
                 type="button"
                 onClick={() => setIsMobileFilterOpen(false)}
-                className="flex-1 min-h-[48px] py-3 px-4 rounded-xl bg-teal-800 hover:bg-teal-700 text-white font-bold text-xs uppercase tracking-wider shadow-lg active:scale-95 touch-manipulation text-center"
+                className="flex-1 min-h-[48px] py-3 px-4 rounded-xl bg-[#0071E3] hover:bg-[#0077ED] text-white font-medium text-sm text-center"
               >
-                Vezi Rezultatele ({filteredProducts.length})
+                Vezi rezultatele ({filteredProducts.length})
               </button>
               {activeFiltersCount > 0 && (
                 <button
                   type="button"
                   onClick={resetFilters}
-                  className="min-h-[48px] px-4 py-3 rounded-xl border border-stone-300 dark:border-zinc-700 text-xs font-mono text-stone-600 dark:text-zinc-400 hover:text-red-500 transition-colors active:scale-95 touch-manipulation"
+                  className="min-h-[48px] px-4 py-3 rounded-xl border border-[#D2D2D7] dark:border-white/15 text-xs font-medium"
                 >
                   Resetează
                 </button>
               )}
             </div>
-
           </div>
         </div>
       )}
@@ -438,7 +646,13 @@ function CatalogContent() {
 
 export default function CatalogPage() {
   return (
-    <Suspense fallback={<div className="min-h-screen bg-[#FAF8F5] dark:bg-obsidian-950 text-stone-900 dark:text-white flex items-center justify-center font-mono text-xs">Se încarcă catalogul...</div>}>
+    <Suspense
+      fallback={
+        <div className="min-h-screen bg-white dark:bg-black text-[#1D1D1F] dark:text-[#F5F5F7] flex items-center justify-center text-sm">
+          Se încarcă catalogul...
+        </div>
+      }
+    >
       <CatalogContent />
     </Suspense>
   );
