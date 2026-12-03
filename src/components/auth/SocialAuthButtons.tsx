@@ -277,7 +277,7 @@ export default function SocialAuthButtons({ onSuccess, redirectTo = '/account' }
             {/* Security Badge */}
             <div className="flex items-center justify-center gap-1.5 text-[10px] font-mono text-stone-500 dark:text-zinc-500 text-center pt-1">
               <ShieldCheck className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 flex-shrink-0" />
-              <span>Sesiune securizată Supabase Auth JWT &bull; Criptare end-to-end</span>
+              <span>Sesiune securizată &bull; Criptare end-to-end</span>
             </div>
           </div>
         </div>

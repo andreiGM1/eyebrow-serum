@@ -38,7 +38,7 @@ export default function RegisterPage() {
     try {
       const supabase = createClient();
       if (!supabase) {
-        throw new Error('Serviciul Supabase nu este configurat.');
+        throw new Error('Serviciul de autentificare este momentan indisponibil.');
       }
 
       const { data, error } = await supabase.auth.signUp({
@@ -59,7 +59,7 @@ export default function RegisterPage() {
         throw error;
       }
 
-      setSuccessMsg('Cont creat cu succes în Supabase! Se redirecționează...');
+      setSuccessMsg('Cont creat cu succes! Te redirecționăm către contul tău...');
 
       // Auto sign-in if session was not returned immediately
       if (!data.session) {
@@ -93,7 +93,7 @@ export default function RegisterPage() {
           </div>
           <h1 className="font-serif text-2xl font-bold text-stone-950 dark:text-white">Creează un Cont Nou</h1>
           <p className="text-xs text-stone-600 dark:text-zinc-400">
-            Poți folosi orice adresă de email. Validarea este instantă în Supabase.
+            Salvează adresele, preferințele Easybox și urmărește comenzile tale instant.
           </p>
         </div>
 
@@ -184,7 +184,7 @@ export default function RegisterPage() {
 
           <div className="flex items-center gap-2 pt-1 text-[11px] text-stone-500 dark:text-zinc-400">
             <ShieldCheck className="w-4 h-4 text-emerald-600 dark:text-emerald-400 flex-shrink-0" />
-            <span>Datele sunt protejate conform GDPR și criptate în Supabase.</span>
+            <span>Datele sunt protejate conform GDPR și criptate cap-coadă.</span>
           </div>
 
           <button

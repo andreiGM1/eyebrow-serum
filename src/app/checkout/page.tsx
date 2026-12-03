@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
@@ -20,33 +20,9 @@ import {
 import { useCart } from '@/lib/store/cart-context';
 import { addOrderToStore } from '@/lib/store/products-store';
 import { Order, OrderItem } from '@/lib/types';
+import { EASYBOX_LOCKERS, EasyboxLocker, getSavedShippingPrefs } from '@/lib/shipping';
+import { createClient } from '@/lib/supabase/client';
 import GooglePayButton from '@/components/checkout/GooglePayButton';
-
-interface EasyboxLocker {
-  id: string;
-  name: string;
-  city: string;
-  county: string;
-  address: string;
-}
-
-const EASYBOX_LOCKERS: EasyboxLocker[] = [
-  { id: 'eb-buc-1', name: 'Easybox Piața Victoriei', city: 'București', county: 'Sector 1', address: 'Bd. Lascăr Catargiu nr. 2, lângă metrou' },
-  { id: 'eb-buc-2', name: 'Easybox Promenada Mall', city: 'București', county: 'Sector 1', address: 'Calea Floreasca nr. 246B' },
-  { id: 'eb-buc-3', name: 'Easybox Mega Mall', city: 'București', county: 'Sector 2', address: 'Bd. Pierre de Coubertin nr. 3-5' },
-  { id: 'eb-buc-4', name: 'Easybox ParkLake', city: 'București', county: 'Sector 3', address: 'Str. Liviu Rebreanu nr. 4' },
-  { id: 'eb-buc-5', name: 'Easybox Sun Plaza', city: 'București', county: 'Sector 4', address: 'Calea Văcărești nr. 391' },
-  { id: 'eb-buc-6', name: 'Easybox AFI Cotroceni', city: 'București', county: 'Sector 6', address: 'Bd. General Paul Teodorescu nr. 4' },
-  { id: 'eb-cj-1', name: 'Easybox Iulius Mall Cluj', city: 'Cluj-Napoca', county: 'Cluj', address: 'Str. Alexandru Vaida Voevod nr. 53B' },
-  { id: 'eb-cj-2', name: 'Easybox Piața Unirii Cluj', city: 'Cluj-Napoca', county: 'Cluj', address: 'Str. Memorandumului nr. 12' },
-  { id: 'eb-tm-1', name: 'Easybox Iulius Town Timișoara', city: 'Timișoara', county: 'Timiș', address: 'Piața Consiliul Europei nr. 2' },
-  { id: 'eb-is-1', name: 'Easybox Palas Mall Iași', city: 'Iași', county: 'Iași', address: 'Str. Palas nr. 7A' },
-  { id: 'eb-bv-1', name: 'Easybox Coresi Brașov', city: 'Brașov', county: 'Brașov', address: 'Str. Zaharia Stancu nr. 1' },
-  { id: 'eb-ct-1', name: 'Easybox City Park Constanța', city: 'Constanța', county: 'Constanța', address: 'Bd. Alexandru Lăpușneanu nr. 116C' },
-  { id: 'eb-sb-1', name: 'Easybox Promenada Sibiu', city: 'Sibiu', county: 'Sibiu', address: 'Str. Lector nr. 1-3A' },
-  { id: 'eb-or-1', name: 'Easybox Lotus Center Oradea', city: 'Oradea', county: 'Bihor', address: 'Str. Nufărului nr. 30' },
-  { id: 'eb-dj-1', name: 'Easybox Electroputere Craiova', city: 'Craiova', county: 'Dolj', address: 'Calea București nr. 80' },
-];
 
 const appleInputClass =
   'w-full bg-white dark:bg-[#1C1C1E] border border-[#D2D2D7] dark:border-white/15 rounded-xl px-4 py-3 text-base text-[#1D1D1F] dark:text-[#F5F5F7] placeholder-[#86868B] focus:outline-none focus:border-[#0071E3] focus:ring-2 focus:ring-[#0071E3]/20 transition-all';
@@ -96,6 +72,71 @@ export default function CheckoutPage() {
   const [cardName, setCardName] = useState('');
   const [isProcessing, setIsProcessing] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
+
+  // Pre-fill saved account contact, shipping address, and Easybox preferences
+  useEffect(() => {
+    const localPrefs = getSavedShippingPrefs();
+    if (localPrefs) {
+      setDeliveryMethod(localPrefs.deliveryMethod);
+      setUseCustomEasybox(localPrefs.useCustomEasybox);
+      setCustomEasyboxText(localPrefs.customEasyboxText);
+      setCustomEasyboxCity(localPrefs.customEasyboxCity);
+      const matched = EASYBOX_LOCKERS.find((l) => l.id === localPrefs.easyboxId);
+      if (matched) setSelectedEasybox(matched);
+      setFormData((prev) => ({
+        ...prev,
+        street: prev.street || localPrefs.street,
+        city: prev.city || localPrefs.city,
+        county: localPrefs.county || prev.county,
+        postalCode: prev.postalCode || localPrefs.postalCode,
+        isCompany: localPrefs.isCompany,
+        companyName: prev.companyName || localPrefs.companyName,
+        cui: prev.cui || localPrefs.cui,
+        regCom: prev.regCom || localPrefs.regCom,
+      }));
+    }
+
+    async function loadAccountContact() {
+      try {
+        const supabase = createClient();
+        if (!supabase) return;
+        const { data: { user } } = await supabase.auth.getUser();
+        if (!user) return;
+
+        const metaShipping = user.user_metadata?.saved_shipping;
+        if (metaShipping) {
+          setDeliveryMethod(metaShipping.deliveryMethod || 'courier');
+          setUseCustomEasybox(Boolean(metaShipping.useCustomEasybox));
+          if (metaShipping.customEasyboxText) setCustomEasyboxText(metaShipping.customEasyboxText);
+          if (metaShipping.customEasyboxCity) setCustomEasyboxCity(metaShipping.customEasyboxCity);
+          const matched = EASYBOX_LOCKERS.find((l) => l.id === metaShipping.easyboxId);
+          if (matched) setSelectedEasybox(matched);
+        }
+
+        const rawPhone = String(user.user_metadata?.phone || '').trim();
+        const safePhone = rawPhone && rawPhone !== '0' ? rawPhone : '';
+
+        setFormData((prev) => ({
+          ...prev,
+          fullName: prev.fullName || user.user_metadata?.full_name || '',
+          email: prev.email || user.email || '',
+          phone: prev.phone || safePhone,
+          street: prev.street || metaShipping?.street || '',
+          city: prev.city || metaShipping?.city || '',
+          county: metaShipping?.county || prev.county,
+          postalCode: prev.postalCode || metaShipping?.postalCode || '',
+          isCompany: typeof metaShipping?.isCompany === 'boolean' ? metaShipping.isCompany : prev.isCompany,
+          companyName: prev.companyName || metaShipping?.companyName || '',
+          cui: prev.cui || metaShipping?.cui || '',
+          regCom: prev.regCom || metaShipping?.regCom || '',
+        }));
+      } catch {
+        // Ignore silent pre-fill failures
+      }
+    }
+
+    loadAccountContact();
+  }, []);
 
   const filteredLockers = EASYBOX_LOCKERS.filter((locker) => {
     const q = easyboxQuery.toLowerCase().trim();

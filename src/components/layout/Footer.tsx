@@ -218,7 +218,7 @@ export default function Footer() {
           <div className="flex items-center gap-4 text-[11px]">
             <span>Plăți Securizate SSL 256-bit • Stripe &amp; Google Pay</span>
             <span>•</span>
-            <span>Next.js 15 & Supabase</span>
+            <span>Garanție Botanică 100%</span>
             <span>•</span>
             <span>Livrare în 24-48h</span>
           </div>

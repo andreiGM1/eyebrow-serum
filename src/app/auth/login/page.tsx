@@ -67,7 +67,7 @@ export default function LoginPage() {
           </div>
           <h1 className="font-serif text-2xl font-bold text-stone-950 dark:text-white">Autentificare Cont Client</h1>
           <p className="text-xs text-stone-600 dark:text-zinc-400">
-            Conectat în timp real la Supabase Auth. Poți folosi orice adresă de email.
+            Accesează comenzile, facturile și adresele salvate în contul tău EVERGREEN &amp; ISLE.
           </p>
         </div>
 
@@ -125,7 +125,7 @@ export default function LoginPage() {
             disabled={loading}
             className="w-full bg-gold-500 hover:bg-gold-400 disabled:opacity-50 text-obsidian-950 font-bold py-3 px-4 rounded-xl text-xs uppercase tracking-wider transition-all shadow-lg shadow-gold-500/20 active:scale-95 flex items-center justify-center gap-2"
           >
-            <span>{loading ? 'Se verifică în Supabase...' : 'Intră în Cont'}</span>
+            <span>{loading ? 'Se verifică datele...' : 'Intră în Cont'}</span>
             <ArrowRight className="w-4 h-4" />
           </button>
         </form>
