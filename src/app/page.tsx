@@ -13,6 +13,7 @@ import {
 import { INITIAL_PRODUCTS, INITIAL_CATEGORIES } from '@/lib/data';
 import ProductCard from '@/components/product/ProductCard';
 import EditorialHero from '@/components/home/EditorialHero';
+import BotanicalIngredientsSection from '@/components/home/BotanicalIngredientsSection';
 
 export default function HomePage() {
   const featuredProducts = INITIAL_PRODUCTS.filter((p) => p.is_featured);
@@ -138,59 +139,8 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* 5. CLEAN BOTANICAL INGREDIENTS */}
-      <section className="py-20 sm:py-24 bg-[#F2F7F5] dark:bg-obsidian-900 border-y border-stone-200 dark:border-zinc-800 px-4 sm:px-6 lg:px-8 transition-colors">
-        <div className="max-w-7xl mx-auto space-y-12">
-          <div className="text-center max-w-2xl mx-auto space-y-3">
-            <h2 className="font-serif text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-stone-950 dark:text-white">
-              4 ingrediente pure. Zero hormoni.
-            </h2>
-            <p className="text-base sm:text-lg text-stone-600 dark:text-zinc-300 leading-relaxed">
-              Doar extracte botanice presate la rece, alese pentru densitate vizibilă fără iritații.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-6">
-            {[
-              {
-                title: 'Ricin Virgin',
-                source: 'Presat la rece • 85–90% acid ricinoleic',
-                desc: 'Sigilează cuticula firului și hrănește intens rădăcina pentru fire mai groase.',
-              },
-              {
-                title: 'Rozmarin Bio',
-                source: 'Distilat cu abur',
-                desc: 'Stimulează circulația locală și trezește foliculii inactivi din zonele rare.',
-              },
-              {
-                title: 'Jojoba Pură',
-                source: 'Nerafinată',
-                desc: 'Curăță delicat porii și redă elasticitatea naturală fără să încarce pielea.',
-              },
-              {
-                title: 'Vitamina E',
-                source: 'Antioxidant natural',
-                desc: 'Protejează firele noi împotriva ruperii și a factorilor externi zilnici.',
-              },
-            ].map((item, idx) => (
-              <div
-                key={idx}
-                className="bg-white dark:bg-obsidian-950 border border-stone-200 dark:border-zinc-800 p-7 rounded-2xl space-y-3 hover:border-teal-700/40 transition-colors shadow-sm"
-              >
-                <h3 className="font-serif font-bold text-xl sm:text-2xl text-stone-900 dark:text-white">
-                  {item.title}
-                </h3>
-                <span className="text-xs sm:text-sm text-teal-800 dark:text-teal-400 block font-semibold">
-                  {item.source}
-                </span>
-                <p className="text-sm sm:text-base text-stone-600 dark:text-zinc-300 leading-relaxed">
-                  {item.desc}
-                </p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
+      {/* 5. INTERACTIVE BOTANICAL INGREDIENTS */}
+      <BotanicalIngredientsSection />
 
       {/* 6. VERIFIED REVIEWS & SOCIAL PROOF */}
       <section className="py-20 sm:py-24 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
