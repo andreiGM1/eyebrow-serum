@@ -48,12 +48,15 @@ const STATUS_LABELS: Record<string, string> = {
 
 export default function AccountPage() {
   const router = useRouter();
-  const { products, orders } = useProductsStore();
+  const [loading, setLoading] = useState(true);
+  const [user, setUser] = useState<any>(null);
+  const { products, orders } = useProductsStore({
+    userId: user?.id ?? null,
+    scopeToUser: true,
+  });
   const { items: cartItems, addItem, subtotal, total, shippingCost, totalItemsCount } = useCart();
 
   const [activeTab, setActiveTab] = useState<AccountTab>('orders');
-  const [loading, setLoading] = useState(true);
-  const [user, setUser] = useState<any>(null);
 
   const [profile, setProfile] = useState<{
     fullName: string;
@@ -85,11 +88,6 @@ export default function AccountPage() {
   const [updatingPassword, setUpdatingPassword] = useState(false);
 
   useEffect(() => {
-    const localPrefs = getSavedShippingPrefs();
-    if (localPrefs) {
-      setShippingPrefs(localPrefs);
-    }
-
     async function loadUser() {
       setLoading(true);
       try {
@@ -129,13 +127,16 @@ export default function AccountPage() {
             createdAt: profData?.created_at || currentUser.created_at,
           });
 
+          const localUserPrefs = getSavedShippingPrefs(currentUser.id);
           if (currentUser.user_metadata?.saved_shipping) {
             const merged = {
               ...DEFAULT_SHIPPING_PREFS,
               ...currentUser.user_metadata.saved_shipping,
             };
             setShippingPrefs(merged);
-            saveShippingPrefs(merged);
+            saveShippingPrefs(merged, currentUser.id);
+          } else if (localUserPrefs) {
+            setShippingPrefs(localUserPrefs);
           }
         }
       } catch (err) {
@@ -247,7 +248,7 @@ export default function AccountPage() {
     e.preventDefault();
     setShippingMsg('');
 
-    saveShippingPrefs(shippingPrefs);
+    saveShippingPrefs(shippingPrefs, user?.id ?? null);
 
     try {
       const supabase = createClient();
@@ -271,8 +272,9 @@ export default function AccountPage() {
   const handleReorder = (order: Order) => {
     let addedCount = 0;
     for (const item of order.items) {
+      const normalizedId = (item.product_id || '').replace(/^b/, 'p');
       const matchedProduct =
-        products.find((p) => p.id === item.product_id) ||
+        products.find((p) => p.id === item.product_id || p.id === normalizedId) ||
         products.find((p) => p.name.toLowerCase() === item.product_name.toLowerCase());
 
       if (matchedProduct) {

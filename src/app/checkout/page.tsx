@@ -18,17 +18,27 @@ import {
   Search,
 } from 'lucide-react';
 import { useCart } from '@/lib/store/cart-context';
+import { useAuth } from '@/lib/store/auth-context';
 import { addOrderToStore } from '@/lib/store/products-store';
 import { Order, OrderItem } from '@/lib/types';
 import { EASYBOX_LOCKERS, EasyboxLocker, getSavedShippingPrefs } from '@/lib/shipping';
 import { createClient } from '@/lib/supabase/client';
 import GooglePayButton from '@/components/checkout/GooglePayButton';
 
+const createUuid = () =>
+  typeof crypto !== 'undefined' && crypto.randomUUID
+    ? crypto.randomUUID()
+    : 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => {
+        const r = (Math.random() * 16) | 0;
+        return (c === 'x' ? r : (r & 0x3) | 0x8).toString(16);
+      });
+
 const appleInputClass =
   'w-full bg-white dark:bg-[#1C1C1E] border border-[#D2D2D7] dark:border-white/15 rounded-xl px-4 py-3 text-base text-[#1D1D1F] dark:text-[#F5F5F7] placeholder-[#86868B] focus:outline-none focus:border-[#0071E3] focus:ring-2 focus:ring-[#0071E3]/20 transition-all';
 
 export default function CheckoutPage() {
   const router = useRouter();
+  const { user: authUser } = useAuth();
   const {
     items,
     subtotal,
@@ -75,7 +85,7 @@ export default function CheckoutPage() {
 
   // Pre-fill saved account contact, shipping address, and Easybox preferences
   useEffect(() => {
-    const localPrefs = getSavedShippingPrefs();
+    const localPrefs = getSavedShippingPrefs(authUser?.id ?? null);
     if (localPrefs) {
       setDeliveryMethod(localPrefs.deliveryMethod);
       setUseCustomEasybox(localPrefs.useCustomEasybox);
@@ -100,7 +110,9 @@ export default function CheckoutPage() {
       try {
         const supabase = createClient();
         if (!supabase) return;
-        const { data: { user } } = await supabase.auth.getUser();
+        const {
+          data: { user },
+        } = await supabase.auth.getUser();
         if (!user) return;
 
         const metaShipping = user.user_metadata?.saved_shipping;
@@ -125,7 +137,8 @@ export default function CheckoutPage() {
           city: prev.city || metaShipping?.city || '',
           county: metaShipping?.county || prev.county,
           postalCode: prev.postalCode || metaShipping?.postalCode || '',
-          isCompany: typeof metaShipping?.isCompany === 'boolean' ? metaShipping.isCompany : prev.isCompany,
+          isCompany:
+            typeof metaShipping?.isCompany === 'boolean' ? metaShipping.isCompany : prev.isCompany,
           companyName: prev.companyName || metaShipping?.companyName || '',
           cui: prev.cui || metaShipping?.cui || '',
           regCom: prev.regCom || metaShipping?.regCom || '',
@@ -136,7 +149,7 @@ export default function CheckoutPage() {
     }
 
     loadAccountContact();
-  }, []);
+  }, [authUser?.id]);
 
   const filteredLockers = EASYBOX_LOCKERS.filter((locker) => {
     const q = easyboxQuery.toLowerCase().trim();
@@ -232,11 +245,11 @@ export default function CheckoutPage() {
       await new Promise((resolve) => setTimeout(resolve, 1500));
 
       const orderNumberSeq = Math.floor(1000 + Math.random() * 9000);
-      const orderId = `ord-${Date.now()}`;
+      const orderId = createUuid();
       const invoiceNumber = 2000 + orderNumberSeq;
 
-      const orderItems: OrderItem[] = items.map((item, idx) => ({
-        id: `item-${Date.now()}-${idx}`,
+      const orderItems: OrderItem[] = items.map((item) => ({
+        id: createUuid(),
         order_id: orderId,
         product_id: item.product.id,
         product_name: item.product.name,
@@ -251,10 +264,10 @@ export default function CheckoutPage() {
         order_number: `EVI-2026-${orderNumberSeq}`,
         invoice_series: 'EVI-SER',
         invoice_number: invoiceNumber,
-        user_id: 'usr-guest-' + Date.now(),
+        user_id: authUser?.id || 'guest',
         status: 'paid',
         payment_status: 'paid',
-        payment_intent_id: `pi_test_${Date.now()}_stripe_sandbox`,
+        payment_intent_id: `pi_card_${Date.now()}`,
         customer_name: formData.fullName,
         customer_email: formData.email,
         customer_phone: formData.phone,
@@ -299,7 +312,7 @@ export default function CheckoutPage() {
         created_at: new Date().toISOString(),
       };
 
-      addOrderToStore(newOrder);
+      await addOrderToStore(newOrder);
       sessionStorage.setItem('evergrow_last_order', JSON.stringify(newOrder));
       clearCart();
       router.push(`/checkout/success?order_id=${newOrder.id}`);
@@ -309,7 +322,7 @@ export default function CheckoutPage() {
     }
   };
 
-  const handleGooglePaySuccess = (details: {
+  const handleGooglePaySuccess = async (details: {
     payerName?: string;
     payerEmail?: string;
     payerPhone?: string;
@@ -318,11 +331,11 @@ export default function CheckoutPage() {
     setIsProcessing(true);
 
     const orderNumberSeq = Math.floor(1000 + Math.random() * 9000);
-    const orderId = `ord-${Date.now()}`;
+    const orderId = createUuid();
     const invoiceNumber = 2000 + orderNumberSeq;
 
-    const orderItems: OrderItem[] = items.map((item, idx) => ({
-      id: `item-${Date.now()}-${idx}`,
+    const orderItems: OrderItem[] = items.map((item) => ({
+      id: createUuid(),
       order_id: orderId,
       product_id: item.product.id,
       product_name: item.product.name,
@@ -332,16 +345,17 @@ export default function CheckoutPage() {
       total_price: item.product.price * item.quantity,
     }));
 
-    const customerName = details.payerName || formData.fullName || 'Client Google Pay';
-    const customerEmail = details.payerEmail || formData.email || 'client.googlepay@gmail.com';
-    const customerPhone = details.payerPhone || formData.phone || '+40 722 000 888';
+    const customerName =
+      details.payerName || formData.fullName || authUser?.user_metadata?.full_name || 'Client Google Pay';
+    const customerEmail = details.payerEmail || formData.email || authUser?.email || '';
+    const customerPhone = details.payerPhone || formData.phone || '';
 
     const newOrder: Order = {
       id: orderId,
       order_number: `EVI-2026-${orderNumberSeq}`,
       invoice_series: 'EVI-SER',
       invoice_number: invoiceNumber,
-      user_id: 'usr-googlepay-' + Date.now(),
+      user_id: authUser?.id || 'guest',
       status: 'paid',
       payment_status: 'paid',
       payment_intent_id: details.paymentMethodId || `pi_google_pay_${Date.now()}`,
@@ -353,7 +367,7 @@ export default function CheckoutPage() {
         street:
           deliveryMethod === 'easybox' && resolvedEasybox
             ? resolvedEasybox.street
-            : formData.street || 'Str. Nicolae Bălcescu 21 (Google Pay Verified)',
+            : formData.street || 'Adresă confirmată prin Google Pay',
         city:
           deliveryMethod === 'easybox' && resolvedEasybox
             ? resolvedEasybox.city
@@ -362,7 +376,7 @@ export default function CheckoutPage() {
           deliveryMethod === 'easybox' && resolvedEasybox
             ? resolvedEasybox.county
             : formData.county || 'Sector 1',
-        postalCode: formData.postalCode || '010098',
+        postalCode: formData.postalCode || '',
         country: formData.country || 'România',
         phone: customerPhone,
         deliveryMethod,
@@ -385,7 +399,7 @@ export default function CheckoutPage() {
       created_at: new Date().toISOString(),
     };
 
-    addOrderToStore(newOrder);
+    await addOrderToStore(newOrder);
     sessionStorage.setItem('evergrow_last_order', JSON.stringify(newOrder));
     clearCart();
     router.push(`/checkout/success?order_id=${newOrder.id}`);

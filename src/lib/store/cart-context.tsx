@@ -1,8 +1,9 @@
 'use client';
 
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { createContext, useContext, useState, useEffect, useRef } from 'react';
 import { Product, CartItem, Coupon } from '@/lib/types';
 import { INITIAL_COUPONS } from '@/lib/data';
+import { useAuth } from '@/lib/store/auth-context';
 
 interface CartContextType {
   items: CartItem[];
@@ -27,44 +28,63 @@ interface CartContextType {
 
 const CartContext = createContext<CartContextType | undefined>(undefined);
 
+const getCartKeys = (userId?: string | null) => ({
+  cartKey: userId ? `evergrow_cart_v2_${userId}` : 'evergrow_cart_v2_guest',
+  couponKey: userId ? `evergrow_coupon_v2_${userId}` : 'evergrow_coupon_v2_guest',
+});
+
 export function CartProvider({ children }: { children: React.ReactNode }) {
+  const { user, isLoading: isAuthLoading } = useAuth();
   const [items, setItems] = useState<CartItem[]>([]);
   const [appliedCoupon, setAppliedCoupon] = useState<Coupon | null>(null);
   const [isCartOpen, setIsCartOpen] = useState(false);
-  const [isInitialized, setIsInitialized] = useState(false);
 
-  // Load from localStorage on client mount
+  // Track which storage key is currently loaded in React state to avoid cross-account overwrites
+  const loadedCartKeyRef = useRef<string | null>(null);
+
+  const activeUserId = user?.id ?? null;
+
+  // Load account-specific cart from localStorage when auth state resolves or user switches
   useEffect(() => {
+    if (isAuthLoading) return;
+
+    const { cartKey, couponKey } = getCartKeys(activeUserId);
+
     try {
-      const savedCart = localStorage.getItem('evergrow_cart');
-      const savedCoupon = localStorage.getItem('evergrow_coupon');
-      if (savedCart) {
-        setItems(JSON.parse(savedCart));
-      }
-      if (savedCoupon) {
-        setAppliedCoupon(JSON.parse(savedCoupon));
-      }
+      // Purge legacy global shared cart keys so accounts never leak into each other
+      localStorage.removeItem('evergrow_cart');
+      localStorage.removeItem('evergrow_coupon');
+
+      const savedCart = localStorage.getItem(cartKey);
+      const savedCoupon = localStorage.getItem(couponKey);
+
+      setItems(savedCart ? JSON.parse(savedCart) : []);
+      setAppliedCoupon(savedCoupon ? JSON.parse(savedCoupon) : null);
     } catch {
-      // Fallback
+      setItems([]);
+      setAppliedCoupon(null);
     } finally {
-      setIsInitialized(true);
+      loadedCartKeyRef.current = cartKey;
     }
-  }, []);
+  }, [activeUserId, isAuthLoading]);
 
-  // Save to localStorage when changed
+  // Persist account-specific cart changes back to its matching storage key
   useEffect(() => {
-    if (!isInitialized) return;
+    if (isAuthLoading) return;
+    const { cartKey, couponKey } = getCartKeys(activeUserId);
+    if (loadedCartKeyRef.current !== cartKey) return;
+
     try {
-      localStorage.setItem('evergrow_cart', JSON.stringify(items));
+      localStorage.setItem(cartKey, JSON.stringify(items));
       if (appliedCoupon) {
-        localStorage.setItem('evergrow_coupon', JSON.stringify(appliedCoupon));
+        localStorage.setItem(couponKey, JSON.stringify(appliedCoupon));
       } else {
-        localStorage.removeItem('evergrow_coupon');
+        localStorage.removeItem(couponKey);
       }
     } catch {
-      // Ignore storage errors
+      // Ignore storage quota errors
     }
-  }, [items, appliedCoupon, isInitialized]);
+  }, [items, appliedCoupon, activeUserId, isAuthLoading]);
 
   const addItem = (product: Product, quantity: number = 1) => {
     setItems((prev) => {
@@ -190,4 +210,3 @@ export function useCart() {
   }
   return context;
 }
-

@@ -80,8 +80,8 @@ export default function RootLayout({
       </head>
       <body className="min-h-screen flex flex-col font-sans antialiased">
         <ThemeProvider>
-          <CartProvider>
-            <AuthProvider>
+          <AuthProvider>
+            <CartProvider>
               <Navbar />
               <ScrollAmortization>
                 <main className="flex-1">{children}</main>
@@ -89,8 +89,8 @@ export default function RootLayout({
               </ScrollAmortization>
               <CartDrawer />
               <MarketingPopup />
-            </AuthProvider>
-          </CartProvider>
+            </CartProvider>
+          </AuthProvider>
         </ThemeProvider>
       </body>
     </html>

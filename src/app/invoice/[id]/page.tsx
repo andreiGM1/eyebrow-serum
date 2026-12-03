@@ -13,7 +13,7 @@ import {
 } from 'lucide-react';
 import { Order } from '@/lib/types';
 import { getStoredOrders } from '@/lib/store/products-store';
-import { INITIAL_ORDERS } from '@/lib/data';
+import { createClient } from '@/lib/supabase/client';
 
 interface InvoicePageProps {
   params: Promise<{ id: string }>;
@@ -23,37 +23,104 @@ export default function InvoicePage({ params }: InvoicePageProps) {
   const resolvedParams = use(params);
   const id = resolvedParams.id;
   const [order, setOrder] = useState<Order | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
-    // Check in session storage or stored orders
-    const saved = sessionStorage.getItem('evergrow_last_order');
-    if (saved) {
+    async function loadOrder() {
+      // 1. Check sessionStorage recent order
+      const saved = sessionStorage.getItem('evergrow_last_order');
+      if (saved) {
+        try {
+          const parsed = JSON.parse(saved);
+          if (parsed.id === id || id === 'latest') {
+            setOrder(parsed);
+            setIsLoading(false);
+            return;
+          }
+        } catch {}
+      }
+
+      // 2. Check stored local orders
+      const orders = getStoredOrders();
+      const found = orders.find((o) => o.id === id);
+      if (found) {
+        setOrder(found);
+        setIsLoading(false);
+        return;
+      }
+
+      // 3. Check Supabase authenticated user order
       try {
-        const parsed = JSON.parse(saved);
-        if (parsed.id === id || id === 'latest') {
-          setOrder(parsed);
-          return;
+        const supabase = createClient();
+        if (supabase) {
+          const { data } = await supabase
+            .from('orders')
+            .select('*, order_items(*)')
+            .eq('id', id)
+            .single();
+
+          if (data) {
+            setOrder({
+              id: data.id,
+              order_number: data.order_number,
+              invoice_series: data.invoice_series || 'EVI-SER',
+              invoice_number: data.invoice_number,
+              user_id: data.user_id,
+              status: data.status,
+              payment_status: data.payment_status,
+              payment_intent_id: data.payment_intent_id || undefined,
+              customer_name: data.customer_name,
+              customer_email: data.customer_email,
+              customer_phone: data.customer_phone,
+              shipping_address: data.shipping_address,
+              billing_address: data.billing_address || undefined,
+              subtotal: Number(data.subtotal),
+              discount_amount: Number(data.discount_amount || 0),
+              shipping_cost: Number(data.shipping_cost || 0),
+              tax_amount: Number(data.tax_amount),
+              total: Number(data.total),
+              coupon_code: data.coupon_code || undefined,
+              notes: data.notes || undefined,
+              created_at: data.created_at,
+              items: Array.isArray(data.order_items) ? data.order_items : [],
+            });
+          }
         }
-      } catch {}
+      } catch {
+        // Not found or unauthorized
+      } finally {
+        setIsLoading(false);
+      }
     }
 
-    const orders = getStoredOrders();
-    const found = orders.find((o) => o.id === id) || INITIAL_ORDERS.find((o) => o.id === id);
-    if (found) {
-      setOrder(found);
-    } else if (INITIAL_ORDERS.length > 0) {
-      setOrder(INITIAL_ORDERS[0]);
-    }
+    loadOrder();
   }, [id]);
 
   const handlePrint = () => {
     window.print();
   };
 
-  if (!order) {
+  if (isLoading) {
     return (
       <div className="min-h-screen bg-[#FAF8F5] dark:bg-obsidian-950 text-stone-900 dark:text-white flex items-center justify-center p-4">
         <p>Se încarcă factura fiscală...</p>
+      </div>
+    );
+  }
+
+  if (!order) {
+    return (
+      <div className="min-h-screen bg-[#FAF8F5] dark:bg-obsidian-950 text-stone-900 dark:text-white flex flex-col items-center justify-center gap-4 p-6 text-center">
+        <h1 className="font-serif text-2xl font-bold">Factura nu a fost găsită</h1>
+        <p className="text-sm text-stone-600 dark:text-zinc-400 max-w-md">
+          Această factură nu există sau aparține unui alt cont de client.
+        </p>
+        <Link
+          href="/account"
+          className="px-5 py-2.5 rounded-xl bg-gold-500 hover:bg-gold-400 text-obsidian-950 font-bold text-xs uppercase tracking-wider"
+        >
+          Înapoi la contul tău
+        </Link>
       </div>
     );
   }

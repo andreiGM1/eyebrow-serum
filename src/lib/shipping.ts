@@ -56,12 +56,14 @@ export const DEFAULT_SHIPPING_PREFS: SavedShippingPreferences = {
   regCom: '',
 };
 
-const STORAGE_KEY = 'evergrow_shipping_prefs_v1';
+const getShippingStorageKey = (userId?: string | null) =>
+  userId ? `evergrow_shipping_prefs_v2_${userId}` : 'evergrow_shipping_prefs_v2_guest';
 
-export function getSavedShippingPrefs(): SavedShippingPreferences | null {
+export function getSavedShippingPrefs(userId?: string | null): SavedShippingPreferences | null {
   if (typeof window === 'undefined') return null;
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
+    localStorage.removeItem('evergrow_shipping_prefs_v1');
+    const raw = localStorage.getItem(getShippingStorageKey(userId));
     if (!raw) return null;
     return { ...DEFAULT_SHIPPING_PREFS, ...JSON.parse(raw) };
   } catch {
@@ -69,10 +71,14 @@ export function getSavedShippingPrefs(): SavedShippingPreferences | null {
   }
 }
 
-export function saveShippingPrefs(prefs: SavedShippingPreferences): void {
+export function saveShippingPrefs(
+  prefs: SavedShippingPreferences,
+  userId?: string | null
+): void {
   if (typeof window === 'undefined') return;
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(prefs));
+    localStorage.removeItem('evergrow_shipping_prefs_v1');
+    localStorage.setItem(getShippingStorageKey(userId), JSON.stringify(prefs));
   } catch {
     // ignore storage quota errors
   }
