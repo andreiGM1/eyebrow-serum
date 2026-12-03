@@ -61,6 +61,8 @@ export interface ShippingAddress {
   postalCode: string;
   country: string;
   phone: string;
+  deliveryMethod?: 'courier' | 'easybox';
+  easyboxName?: string;
 }
 
 export interface BillingAddress extends ShippingAddress {

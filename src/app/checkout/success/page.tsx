@@ -157,7 +157,9 @@ function CheckoutSuccessContent() {
                 <p>Telefon: {order.customer_phone}</p>
                 <p>Email: {order.customer_email}</p>
                 <p className="mt-1 text-emerald-600 dark:text-emerald-400 font-mono text-[11px] font-medium">
-                  Curier: Fan Courier Express (Livrare estimată în 24-48h)
+                  {order.shipping_address.deliveryMethod === 'easybox'
+                    ? `Sameday Easybox: ${order.shipping_address.easyboxName || order.shipping_address.street} (Ridicare 24/7)`
+                    : 'Curier: Fan Courier Express (Livrare estimată în 24-48h)'}
                 </p>
               </div>
             </div>

@@ -15,11 +15,41 @@ import {
   ArrowLeft,
   AlertCircle,
   Sparkles,
+  Truck,
+  PackageCheck,
+  MapPin,
+  Search,
 } from 'lucide-react';
 import { useCart } from '@/lib/store/cart-context';
 import { addOrderToStore } from '@/lib/store/products-store';
 import { Order, OrderItem } from '@/lib/types';
 import GooglePayButton from '@/components/checkout/GooglePayButton';
+
+interface EasyboxLocker {
+  id: string;
+  name: string;
+  city: string;
+  county: string;
+  address: string;
+}
+
+const EASYBOX_LOCKERS: EasyboxLocker[] = [
+  { id: 'eb-buc-1', name: 'Easybox Piața Victoriei', city: 'București', county: 'Sector 1', address: 'Bd. Lascăr Catargiu nr. 2, lângă metrou' },
+  { id: 'eb-buc-2', name: 'Easybox Promenada Mall', city: 'București', county: 'Sector 1', address: 'Calea Floreasca nr. 246B' },
+  { id: 'eb-buc-3', name: 'Easybox Mega Mall', city: 'București', county: 'Sector 2', address: 'Bd. Pierre de Coubertin nr. 3-5' },
+  { id: 'eb-buc-4', name: 'Easybox ParkLake', city: 'București', county: 'Sector 3', address: 'Str. Liviu Rebreanu nr. 4' },
+  { id: 'eb-buc-5', name: 'Easybox Sun Plaza', city: 'București', county: 'Sector 4', address: 'Calea Văcărești nr. 391' },
+  { id: 'eb-buc-6', name: 'Easybox AFI Cotroceni', city: 'București', county: 'Sector 6', address: 'Bd. General Paul Teodorescu nr. 4' },
+  { id: 'eb-cj-1', name: 'Easybox Iulius Mall Cluj', city: 'Cluj-Napoca', county: 'Cluj', address: 'Str. Alexandru Vaida Voevod nr. 53B' },
+  { id: 'eb-cj-2', name: 'Easybox Piața Unirii Cluj', city: 'Cluj-Napoca', county: 'Cluj', address: 'Str. Memorandumului nr. 12' },
+  { id: 'eb-tm-1', name: 'Easybox Iulius Town Timișoara', city: 'Timișoara', county: 'Timiș', address: 'Piața Consiliul Europei nr. 2' },
+  { id: 'eb-is-1', name: 'Easybox Palas Mall Iași', city: 'Iași', county: 'Iași', address: 'Str. Palas nr. 7A' },
+  { id: 'eb-bv-1', name: 'Easybox Coresi Brașov', city: 'Brașov', county: 'Brașov', address: 'Str. Zaharia Stancu nr. 1' },
+  { id: 'eb-ct-1', name: 'Easybox City Park Constanța', city: 'Constanța', county: 'Constanța', address: 'Bd. Alexandru Lăpușneanu nr. 116C' },
+  { id: 'eb-sb-1', name: 'Easybox Promenada Sibiu', city: 'Sibiu', county: 'Sibiu', address: 'Str. Lector nr. 1-3A' },
+  { id: 'eb-or-1', name: 'Easybox Lotus Center Oradea', city: 'Oradea', county: 'Bihor', address: 'Str. Nufărului nr. 30' },
+  { id: 'eb-dj-1', name: 'Easybox Electroputere Craiova', city: 'Craiova', county: 'Dolj', address: 'Calea București nr. 80' },
+];
 
 export default function CheckoutPage() {
   const router = useRouter();
@@ -51,6 +81,14 @@ export default function CheckoutPage() {
     notes: '',
   });
 
+  // Delivery method states (Courier vs Sameday Easybox)
+  const [deliveryMethod, setDeliveryMethod] = useState<'courier' | 'easybox'>('courier');
+  const [easyboxQuery, setEasyboxQuery] = useState('');
+  const [selectedEasybox, setSelectedEasybox] = useState<EasyboxLocker | null>(EASYBOX_LOCKERS[0]);
+  const [useCustomEasybox, setUseCustomEasybox] = useState(false);
+  const [customEasyboxText, setCustomEasyboxText] = useState('');
+  const [customEasyboxCity, setCustomEasyboxCity] = useState('');
+
   // Card inputs
   const [cardNumber, setCardNumber] = useState('');
   const [cardExpiry, setCardExpiry] = useState('');
@@ -58,6 +96,36 @@ export default function CheckoutPage() {
   const [cardName, setCardName] = useState('');
   const [isProcessing, setIsProcessing] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
+
+  const filteredLockers = EASYBOX_LOCKERS.filter((locker) => {
+    const q = easyboxQuery.toLowerCase().trim();
+    if (!q) return true;
+    return (
+      locker.name.toLowerCase().includes(q) ||
+      locker.city.toLowerCase().includes(q) ||
+      locker.county.toLowerCase().includes(q) ||
+      locker.address.toLowerCase().includes(q)
+    );
+  });
+
+  const resolvedEasybox =
+    deliveryMethod === 'easybox'
+      ? useCustomEasybox
+        ? {
+            name: customEasyboxText.trim() || 'Easybox Personalizat',
+            street: customEasyboxText.trim(),
+            city: customEasyboxCity.trim() || formData.city || 'România',
+            county: formData.county || customEasyboxCity.trim() || '-',
+          }
+        : selectedEasybox
+        ? {
+            name: `${selectedEasybox.name} (${selectedEasybox.city})`,
+            street: `${selectedEasybox.name} — ${selectedEasybox.address}`,
+            city: selectedEasybox.city,
+            county: selectedEasybox.county,
+          }
+        : null
+      : null;
 
   if (items.length === 0) {
     return (
@@ -82,9 +150,25 @@ export default function CheckoutPage() {
     e.preventDefault();
     setErrorMsg('');
 
-    if (!formData.fullName || !formData.email || !formData.phone || !formData.street || !formData.city) {
-      setErrorMsg('Vă rugăm să completați toate câmpurile obligatorii de livrare.');
+    if (!formData.fullName || !formData.email || !formData.phone) {
+      setErrorMsg('Vă rugăm să completați numele, telefonul și adresa de email.');
       return;
+    }
+
+    if (deliveryMethod === 'courier' && (!formData.street || !formData.city)) {
+      setErrorMsg('Vă rugăm să completați adresa și orașul pentru livrarea prin curier.');
+      return;
+    }
+
+    if (deliveryMethod === 'easybox') {
+      if (useCustomEasybox && (!customEasyboxText.trim() || !customEasyboxCity.trim())) {
+        setErrorMsg('Vă rugăm să introduceți localitatea și numele/adresa lockerului Easybox dorit.');
+        return;
+      }
+      if (!useCustomEasybox && !selectedEasybox) {
+        setErrorMsg('Vă rugăm să selectați un locker Easybox din listă.');
+        return;
+      }
     }
 
     if (formData.isCompany && (!formData.companyName || !formData.cui)) {
@@ -134,12 +218,14 @@ export default function CheckoutPage() {
         customer_phone: formData.phone,
         shipping_address: {
           fullName: formData.fullName,
-          street: formData.street,
-          city: formData.city,
-          county: formData.county,
+          street: deliveryMethod === 'easybox' && resolvedEasybox ? resolvedEasybox.street : formData.street,
+          city: deliveryMethod === 'easybox' && resolvedEasybox ? resolvedEasybox.city : formData.city,
+          county: deliveryMethod === 'easybox' && resolvedEasybox ? resolvedEasybox.county : formData.county,
           postalCode: formData.postalCode,
           country: formData.country,
           phone: formData.phone,
+          deliveryMethod,
+          easyboxName: deliveryMethod === 'easybox' && resolvedEasybox ? resolvedEasybox.name : undefined,
         },
         billing_address: formData.isCompany
           ? {
@@ -161,7 +247,12 @@ export default function CheckoutPage() {
         tax_amount: taxAmount,
         total,
         coupon_code: appliedCoupon ? appliedCoupon.code : undefined,
-        notes: formData.notes,
+        notes: [
+          formData.notes,
+          deliveryMethod === 'easybox' && resolvedEasybox ? `Sameday Easybox: ${resolvedEasybox.name}` : null,
+        ]
+          .filter(Boolean)
+          .join(' • '),
         items: orderItems,
         created_at: new Date().toISOString(),
       };
@@ -224,12 +315,23 @@ export default function CheckoutPage() {
       customer_phone: customerPhone,
       shipping_address: {
         fullName: customerName,
-        street: formData.street || 'Str. Nicolae Bălcescu 21 (Google Pay Verified)',
-        city: formData.city || 'București',
-        county: formData.county || 'Sector 1',
+        street:
+          deliveryMethod === 'easybox' && resolvedEasybox
+            ? resolvedEasybox.street
+            : formData.street || 'Str. Nicolae Bălcescu 21 (Google Pay Verified)',
+        city:
+          deliveryMethod === 'easybox' && resolvedEasybox
+            ? resolvedEasybox.city
+            : formData.city || 'București',
+        county:
+          deliveryMethod === 'easybox' && resolvedEasybox
+            ? resolvedEasybox.county
+            : formData.county || 'Sector 1',
         postalCode: formData.postalCode || '010098',
         country: formData.country || 'România',
         phone: customerPhone,
+        deliveryMethod,
+        easyboxName: deliveryMethod === 'easybox' && resolvedEasybox ? resolvedEasybox.name : undefined,
       },
       subtotal,
       discount_amount: discountAmount,
@@ -237,7 +339,13 @@ export default function CheckoutPage() {
       tax_amount: taxAmount,
       total,
       coupon_code: appliedCoupon ? appliedCoupon.code : undefined,
-      notes: formData.notes ? `${formData.notes} • Plată Google Pay` : 'Plată securizată Google Pay',
+      notes: [
+        formData.notes,
+        deliveryMethod === 'easybox' && resolvedEasybox ? `Sameday Easybox: ${resolvedEasybox.name}` : null,
+        'Plată securizată Google Pay',
+      ]
+        .filter(Boolean)
+        .join(' • '),
       items: orderItems,
       created_at: new Date().toISOString(),
     };
@@ -338,86 +446,257 @@ export default function CheckoutPage() {
               </div>
             </div>
 
-            {/* Step 2: Shipping Address */}
-            <div className="bg-white dark:bg-obsidian-900 border border-stone-200 dark:border-zinc-800 rounded-2xl p-4 sm:p-6 shadow-sm dark:shadow-xl space-y-4">
+            {/* Step 2: Delivery Method & Shipping Address */}
+            <div className="bg-white dark:bg-obsidian-900 border border-stone-200 dark:border-zinc-800 rounded-2xl p-4 sm:p-6 shadow-sm dark:shadow-xl space-y-5">
               <h2 className="font-serif font-bold text-lg text-stone-950 dark:text-white flex items-center gap-2 pb-3 border-b border-stone-200 dark:border-zinc-800">
-                <ShieldCheck className="w-5 h-5 text-teal-800 dark:text-teal-400" />
-                <span>2. Adresă de Livrare (Curier Rapid)</span>
+                <Truck className="w-5 h-5 text-teal-800 dark:text-teal-400" />
+                <span>2. Metodă &amp; Adresă de Livrare</span>
               </h2>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div className="sm:col-span-2">
-                  <label className="text-xs font-mono text-stone-600 dark:text-zinc-400 block mb-1 font-semibold">
-                    Stradă, Număr, Bloc, Scară, Apartament *
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    autoComplete="street-address"
-                    placeholder="Calea Victoriei nr. 120, Bloc A, Ap. 4"
-                    value={formData.street}
-                    onChange={(e) => setFormData({ ...formData, street: e.target.value })}
-                    className="w-full bg-stone-50 dark:bg-obsidian-950 border border-stone-300 dark:border-zinc-700 rounded-xl px-3.5 py-3 text-base text-stone-900 dark:text-white placeholder-stone-400 dark:placeholder-zinc-500 focus:outline-none focus:border-teal-800"
+              {/* 2 Delivery Options Selector */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <button
+                  type="button"
+                  onClick={() => setDeliveryMethod('courier')}
+                  className={`p-4 rounded-xl border text-left transition-all touch-manipulation cursor-pointer flex items-start gap-3 ${
+                    deliveryMethod === 'courier'
+                      ? 'border-teal-700 bg-teal-800/10 dark:bg-teal-900/25 ring-1 ring-teal-700'
+                      : 'border-stone-200 dark:border-zinc-700 bg-stone-50 dark:bg-obsidian-950 hover:border-teal-700/50'
+                  }`}
+                >
+                  <Truck
+                    className={`w-5 h-5 mt-0.5 flex-shrink-0 ${
+                      deliveryMethod === 'courier' ? 'text-teal-700 dark:text-teal-400' : 'text-stone-400'
+                    }`}
                   />
-                </div>
+                  <div>
+                    <div className="font-serif font-bold text-sm text-stone-950 dark:text-white">
+                      Curier Rapid la Adresă
+                    </div>
+                    <p className="text-xs text-stone-600 dark:text-zinc-400 mt-0.5">
+                      Livrare direct acasă sau la birou (24–48h)
+                    </p>
+                  </div>
+                </button>
 
-                <div>
-                  <label className="text-xs font-mono text-stone-600 dark:text-zinc-400 block mb-1 font-semibold">
-                    Oraș / Localitate *
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    autoComplete="address-level2"
-                    placeholder="București"
-                    value={formData.city}
-                    onChange={(e) => setFormData({ ...formData, city: e.target.value })}
-                    className="w-full bg-stone-50 dark:bg-obsidian-950 border border-stone-300 dark:border-zinc-700 rounded-xl px-3.5 py-3 text-base text-stone-900 dark:text-white placeholder-stone-400 dark:placeholder-zinc-500 focus:outline-none focus:border-teal-800"
+                <button
+                  type="button"
+                  onClick={() => setDeliveryMethod('easybox')}
+                  className={`p-4 rounded-xl border text-left transition-all touch-manipulation cursor-pointer flex items-start gap-3 ${
+                    deliveryMethod === 'easybox'
+                      ? 'border-teal-700 bg-teal-800/10 dark:bg-teal-900/25 ring-1 ring-teal-700'
+                      : 'border-stone-200 dark:border-zinc-700 bg-stone-50 dark:bg-obsidian-950 hover:border-teal-700/50'
+                  }`}
+                >
+                  <PackageCheck
+                    className={`w-5 h-5 mt-0.5 flex-shrink-0 ${
+                      deliveryMethod === 'easybox' ? 'text-teal-700 dark:text-teal-400' : 'text-stone-400'
+                    }`}
                   />
-                </div>
-
-                <div>
-                  <label className="text-xs font-mono text-stone-600 dark:text-zinc-400 block mb-1 font-semibold">
-                    Județ / Sector *
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    autoComplete="address-level1"
-                    placeholder="Sector 1"
-                    value={formData.county}
-                    onChange={(e) => setFormData({ ...formData, county: e.target.value })}
-                    className="w-full bg-stone-50 dark:bg-obsidian-950 border border-stone-300 dark:border-zinc-700 rounded-xl px-3.5 py-3 text-base text-stone-900 dark:text-white placeholder-stone-400 dark:placeholder-zinc-500 focus:outline-none focus:border-teal-800"
-                  />
-                </div>
-
-                <div>
-                  <label className="text-xs font-mono text-stone-600 dark:text-zinc-400 block mb-1 font-semibold">
-                    Cod Poștal
-                  </label>
-                  <input
-                    type="text"
-                    inputMode="numeric"
-                    autoComplete="postal-code"
-                    placeholder="010098"
-                    value={formData.postalCode}
-                    onChange={(e) => setFormData({ ...formData, postalCode: e.target.value })}
-                    className="w-full bg-stone-50 dark:bg-obsidian-950 border border-stone-300 dark:border-zinc-700 rounded-xl px-3.5 py-3 text-base text-stone-900 dark:text-white placeholder-stone-400 dark:placeholder-zinc-500 focus:outline-none focus:border-teal-800"
-                  />
-                </div>
-
-                <div>
-                  <label className="text-xs font-mono text-stone-600 dark:text-zinc-400 block mb-1 font-semibold">
-                    Țară
-                  </label>
-                  <input
-                    type="text"
-                    disabled
-                    value={formData.country}
-                    className="w-full bg-stone-100 dark:bg-zinc-900 border border-stone-200 dark:border-zinc-800 rounded-xl px-3.5 py-3 text-base text-stone-500 dark:text-zinc-400 cursor-not-allowed"
-                  />
-                </div>
+                  <div>
+                    <div className="font-serif font-bold text-sm text-stone-950 dark:text-white flex items-center gap-2">
+                      <span>Locker Sameday Easybox</span>
+                      <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 font-bold">
+                        24/7
+                      </span>
+                    </div>
+                    <p className="text-xs text-stone-600 dark:text-zinc-400 mt-0.5">
+                      Alegi tu lockerul cel mai apropiat de tine
+                    </p>
+                  </div>
+                </button>
               </div>
+
+              {deliveryMethod === 'courier' ? (
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div className="sm:col-span-2">
+                    <label className="text-xs font-mono text-stone-600 dark:text-zinc-400 block mb-1 font-semibold">
+                      Stradă, Număr, Bloc, Scară, Apartament *
+                    </label>
+                    <input
+                      type="text"
+                      required={deliveryMethod === 'courier'}
+                      autoComplete="street-address"
+                      placeholder="Calea Victoriei nr. 120, Bloc A, Ap. 4"
+                      value={formData.street}
+                      onChange={(e) => setFormData({ ...formData, street: e.target.value })}
+                      className="w-full bg-stone-50 dark:bg-obsidian-950 border border-stone-300 dark:border-zinc-700 rounded-xl px-3.5 py-3 text-base text-stone-900 dark:text-white placeholder-stone-400 dark:placeholder-zinc-500 focus:outline-none focus:border-teal-800"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="text-xs font-mono text-stone-600 dark:text-zinc-400 block mb-1 font-semibold">
+                      Oraș / Localitate *
+                    </label>
+                    <input
+                      type="text"
+                      required={deliveryMethod === 'courier'}
+                      autoComplete="address-level2"
+                      placeholder="București"
+                      value={formData.city}
+                      onChange={(e) => setFormData({ ...formData, city: e.target.value })}
+                      className="w-full bg-stone-50 dark:bg-obsidian-950 border border-stone-300 dark:border-zinc-700 rounded-xl px-3.5 py-3 text-base text-stone-900 dark:text-white placeholder-stone-400 dark:placeholder-zinc-500 focus:outline-none focus:border-teal-800"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="text-xs font-mono text-stone-600 dark:text-zinc-400 block mb-1 font-semibold">
+                      Județ / Sector *
+                    </label>
+                    <input
+                      type="text"
+                      required={deliveryMethod === 'courier'}
+                      autoComplete="address-level1"
+                      placeholder="Sector 1"
+                      value={formData.county}
+                      onChange={(e) => setFormData({ ...formData, county: e.target.value })}
+                      className="w-full bg-stone-50 dark:bg-obsidian-950 border border-stone-300 dark:border-zinc-700 rounded-xl px-3.5 py-3 text-base text-stone-900 dark:text-white placeholder-stone-400 dark:placeholder-zinc-500 focus:outline-none focus:border-teal-800"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="text-xs font-mono text-stone-600 dark:text-zinc-400 block mb-1 font-semibold">
+                      Cod Poștal
+                    </label>
+                    <input
+                      type="text"
+                      inputMode="numeric"
+                      autoComplete="postal-code"
+                      placeholder="010098"
+                      value={formData.postalCode}
+                      onChange={(e) => setFormData({ ...formData, postalCode: e.target.value })}
+                      className="w-full bg-stone-50 dark:bg-obsidian-950 border border-stone-300 dark:border-zinc-700 rounded-xl px-3.5 py-3 text-base text-stone-900 dark:text-white placeholder-stone-400 dark:placeholder-zinc-500 focus:outline-none focus:border-teal-800"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="text-xs font-mono text-stone-600 dark:text-zinc-400 block mb-1 font-semibold">
+                      Țară
+                    </label>
+                    <input
+                      type="text"
+                      disabled
+                      value={formData.country}
+                      className="w-full bg-stone-100 dark:bg-zinc-900 border border-stone-200 dark:border-zinc-800 rounded-xl px-3.5 py-3 text-base text-stone-500 dark:text-zinc-400 cursor-not-allowed"
+                    />
+                  </div>
+                </div>
+              ) : (
+                <div className="space-y-4 animate-in fade-in duration-200">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <label className="text-xs font-mono text-stone-600 dark:text-zinc-400 font-semibold">
+                      Alege lockerul Sameday Easybox unde dorești livrarea *
+                    </label>
+                    <button
+                      type="button"
+                      onClick={() => setUseCustomEasybox((prev) => !prev)}
+                      className="text-xs text-teal-700 dark:text-teal-400 font-semibold hover:underline text-left cursor-pointer"
+                    >
+                      {useCustomEasybox ? '← Înapoi la lista de lockere' : 'Nu găsești orașul? Scrie tu lockerul →'}
+                    </button>
+                  </div>
+
+                  {!useCustomEasybox ? (
+                    <div className="space-y-3">
+                      <div className="relative">
+                        <input
+                          type="text"
+                          placeholder="Caută după oraș, sector sau nume locker (ex: Cluj, Mega Mall, Iași...)"
+                          value={easyboxQuery}
+                          onChange={(e) => setEasyboxQuery(e.target.value)}
+                          className="w-full bg-stone-50 dark:bg-obsidian-950 border border-stone-300 dark:border-zinc-700 rounded-xl px-3.5 py-3 text-base text-stone-900 dark:text-white placeholder-stone-400 dark:placeholder-zinc-500 focus:outline-none focus:border-teal-800 pl-10"
+                        />
+                        <Search className="w-4 h-4 text-stone-400 dark:text-zinc-500 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                      </div>
+
+                      <div className="max-h-60 overflow-y-auto space-y-2 pr-1">
+                        {filteredLockers.length > 0 ? (
+                          filteredLockers.map((locker) => {
+                            const isSelected = selectedEasybox?.id === locker.id;
+                            return (
+                              <button
+                                key={locker.id}
+                                type="button"
+                                onClick={() => setSelectedEasybox(locker)}
+                                className={`w-full p-3.5 rounded-xl border text-left transition-all flex items-start justify-between gap-3 cursor-pointer touch-manipulation ${
+                                  isSelected
+                                    ? 'border-teal-700 bg-teal-800/10 dark:bg-teal-900/25'
+                                    : 'border-stone-200 dark:border-zinc-800 bg-stone-50 dark:bg-obsidian-950 hover:border-teal-700/50'
+                                }`}
+                              >
+                                <div className="flex items-start gap-2.5 min-w-0">
+                                  <MapPin
+                                    className={`w-4 h-4 mt-0.5 flex-shrink-0 ${
+                                      isSelected ? 'text-teal-700 dark:text-teal-400' : 'text-stone-400'
+                                    }`}
+                                  />
+                                  <div className="min-w-0">
+                                    <div className="text-sm font-semibold text-stone-950 dark:text-white">
+                                      {locker.name}
+                                    </div>
+                                    <div className="text-xs text-stone-600 dark:text-zinc-400 mt-0.5">
+                                      {locker.city} ({locker.county}) • {locker.address}
+                                    </div>
+                                  </div>
+                                </div>
+                                {isSelected && (
+                                  <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 flex-shrink-0 mt-0.5" />
+                                )}
+                              </button>
+                            );
+                          })
+                        ) : (
+                          <div className="p-4 rounded-xl border border-stone-200 dark:border-zinc-800 text-center space-y-2">
+                            <p className="text-xs text-stone-600 dark:text-zinc-400">
+                              Nu am găsit lockere pentru „{easyboxQuery}”.
+                            </p>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setUseCustomEasybox(true);
+                                setCustomEasyboxCity(easyboxQuery);
+                              }}
+                              className="text-xs font-semibold text-teal-700 dark:text-teal-400 hover:underline cursor-pointer"
+                            >
+                              Introdu manual lockerul Easybox din {easyboxQuery || 'orașul tău'} &rarr;
+                            </button>
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                      <div>
+                        <label className="text-xs font-mono text-stone-600 dark:text-zinc-400 block mb-1 font-semibold">
+                          Oraș / Localitate *
+                        </label>
+                        <input
+                          type="text"
+                          required={deliveryMethod === 'easybox' && useCustomEasybox}
+                          placeholder="Ex: Ploiești"
+                          value={customEasyboxCity}
+                          onChange={(e) => setCustomEasyboxCity(e.target.value)}
+                          className="w-full bg-stone-50 dark:bg-obsidian-950 border border-stone-300 dark:border-zinc-700 rounded-xl px-3.5 py-3 text-base text-stone-900 dark:text-white placeholder-stone-400 dark:placeholder-zinc-500 focus:outline-none focus:border-teal-800"
+                        />
+                      </div>
+
+                      <div>
+                        <label className="text-xs font-mono text-stone-600 dark:text-zinc-400 block mb-1 font-semibold">
+                          Nume / Adresă Locker Easybox *
+                        </label>
+                        <input
+                          type="text"
+                          required={deliveryMethod === 'easybox' && useCustomEasybox}
+                          placeholder="Ex: Easybox Kaufland Nord / Str. ..."
+                          value={customEasyboxText}
+                          onChange={(e) => setCustomEasyboxText(e.target.value)}
+                          className="w-full bg-stone-50 dark:bg-obsidian-950 border border-stone-300 dark:border-zinc-700 rounded-xl px-3.5 py-3 text-base text-stone-900 dark:text-white placeholder-stone-400 dark:placeholder-zinc-500 focus:outline-none focus:border-teal-800"
+                        />
+                      </div>
+                    </div>
+                  )}
+                </div>
+              )}
 
               {/* Billing: Company Toggle */}
               <div className="pt-4 border-t border-stone-200 dark:border-zinc-800/80">
