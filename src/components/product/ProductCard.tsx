@@ -31,10 +31,10 @@ export default function ProductCard({ product }: ProductCardProps) {
   };
 
   return (
-    <div className="group relative bg-white dark:bg-obsidian-900 border border-stone-200 dark:border-zinc-800/80 hover:border-teal-700/50 dark:hover:border-teal-400/50 rounded-2xl overflow-hidden transition-all duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-teal-900/10 flex flex-col justify-between shadow-sm">
+    <div className="relative bg-white dark:bg-obsidian-900 border border-stone-200 dark:border-zinc-800/80 [@media(hover:hover)]:hover:border-teal-700/50 dark:[@media(hover:hover)]:hover:border-teal-400/50 rounded-2xl overflow-hidden transition-all duration-300 [@media(hover:hover)]:hover:-translate-y-1 [@media(hover:hover)]:hover:shadow-xl [@media(hover:hover)]:hover:shadow-teal-900/10 flex flex-col justify-between shadow-sm">
       
-      {/* Top Image Section */}
-      <div className="relative aspect-square w-full overflow-hidden bg-stone-100 dark:bg-zinc-950">
+      {/* Top Image Section (hover media effects isolated from mobile tap targets) */}
+      <div className="group/media relative aspect-square w-full overflow-hidden bg-stone-100 dark:bg-zinc-950">
         <Link href={`/product/${product.slug}`} className="block w-full h-full relative">
           <Image
             src={product.images[0] || '/images/mag-evergrow-bottle.png'}
@@ -42,7 +42,9 @@ export default function ProductCard({ product }: ProductCardProps) {
             fill
             sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
             className={`object-cover object-center transition-all duration-500 ease-out ${
-              product.images[1] ? 'group-hover:opacity-0 group-hover:scale-105' : 'group-hover:scale-105'
+              product.images[1]
+                ? '[@media(hover:hover)]:group-hover/media:opacity-0 [@media(hover:hover)]:group-hover/media:scale-105'
+                : '[@media(hover:hover)]:group-hover/media:scale-105'
             }`}
           />
           {product.images[1] && (
@@ -51,7 +53,7 @@ export default function ProductCard({ product }: ProductCardProps) {
               alt={`${product.name} - Prezentare Deschis`}
               fill
               sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-              className="object-cover object-center scale-105 opacity-0 group-hover:opacity-100 transition-all duration-500 ease-out"
+              className="object-cover object-center scale-105 opacity-0 [@media(hover:hover)]:group-hover/media:opacity-100 transition-all duration-500 ease-out"
             />
           )}
         </Link>
@@ -72,20 +74,17 @@ export default function ProductCard({ product }: ProductCardProps) {
         </div>
 
         {/* Volume tag (Fixed for Light & Dark mode contrast) */}
-        <div className="absolute bottom-3 left-3 bg-white/95 dark:bg-obsidian-950/85 backdrop-blur-sm border border-stone-300 dark:border-zinc-800/80 px-2.5 py-0.5 rounded text-[10px] font-mono text-stone-800 dark:text-zinc-300 shadow-sm font-semibold">
+        <div className="absolute bottom-3 left-3 bg-white/95 dark:bg-obsidian-950/85 backdrop-blur-sm border border-stone-300 dark:border-zinc-800/80 px-2.5 py-0.5 rounded text-[10px] font-mono text-stone-800 dark:text-zinc-300 shadow-sm font-semibold pointer-events-none">
           {product.volume}
         </div>
 
-        {/* Quick View overlay button */}
-        <Link
-          href={`/product/${product.slug}`}
-          className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center pointer-events-none"
-        >
-          <span className="px-4 py-2 rounded-full bg-obsidian-950/90 border border-teal-500/60 text-teal-200 text-xs font-medium flex items-center gap-1.5 shadow-xl transform translate-y-3 group-hover:translate-y-0 transition-transform duration-300">
+        {/* Quick View overlay button (Desktop hover only so mobile never swallows first tap) */}
+        <div className="hidden md:flex absolute inset-0 bg-black/40 opacity-0 [@media(hover:hover)]:group-hover/media:opacity-100 transition-opacity items-center justify-center pointer-events-none">
+          <span className="px-4 py-2 rounded-full bg-obsidian-950/90 border border-teal-500/60 text-teal-200 text-xs font-medium flex items-center gap-1.5 shadow-xl transform translate-y-3 [@media(hover:hover)]:group-hover/media:translate-y-0 transition-transform duration-300">
             <Eye className="w-3.5 h-3.5 text-teal-300" />
-            Vezi Detalii & Ingrediente
+            Vezi Detalii &amp; Ingrediente
           </span>
-        </Link>
+        </div>
       </div>
 
       {/* Content Section */}
@@ -112,7 +111,7 @@ export default function ProductCard({ product }: ProductCardProps) {
 
           {/* Product Title */}
           <Link href={`/product/${product.slug}`}>
-            <h3 className="font-serif font-bold text-lg text-stone-900 dark:text-zinc-100 group-hover:text-teal-800 dark:group-hover:text-teal-300 transition-colors line-clamp-2 leading-snug">
+            <h3 className="font-serif font-bold text-lg text-stone-900 dark:text-zinc-100 [@media(hover:hover)]:hover:text-teal-800 dark:[@media(hover:hover)]:hover:text-teal-300 transition-colors line-clamp-2 leading-snug">
               {product.name}
             </h3>
           </Link>
@@ -160,14 +159,15 @@ export default function ProductCard({ product }: ProductCardProps) {
             </div>
 
             <button
+              type="button"
               onClick={handleAddToCart}
               disabled={product.stock <= 0}
-              className={`min-h-[44px] px-4 py-2.5 rounded-xl font-medium text-xs flex items-center gap-1.5 transition-all duration-200 active:scale-95 shadow-md touch-manipulation cursor-pointer ${
+              className={`relative z-10 min-h-[44px] px-4 py-2.5 rounded-xl font-medium text-xs flex items-center gap-1.5 transition-all duration-200 active:scale-95 shadow-md touch-manipulation cursor-pointer ${
                 product.stock <= 0
                   ? 'bg-stone-200 dark:bg-zinc-800 text-stone-400 dark:text-zinc-500 cursor-not-allowed border border-stone-300 dark:border-zinc-700/40'
                   : isAdded
                   ? 'bg-emerald-600 text-white shadow-emerald-500/20'
-                  : 'bg-teal-800 hover:bg-teal-700 text-white dark:bg-teal-700 dark:hover:bg-teal-600 font-semibold shadow-teal-900/20'
+                  : 'bg-teal-800 [@media(hover:hover)]:hover:bg-teal-700 text-white dark:bg-teal-700 dark:[@media(hover:hover)]:hover:bg-teal-600 font-semibold shadow-teal-900/20'
               }`}
               aria-label="Adaugă în coș"
             >
