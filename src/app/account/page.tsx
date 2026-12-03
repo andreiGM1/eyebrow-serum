@@ -87,6 +87,10 @@ export default function AccountPage() {
   const [passwordError, setPasswordError] = useState('');
   const [updatingPassword, setUpdatingPassword] = useState(false);
 
+  // Sign-out confirmation modal states
+  const [isSignOutModalOpen, setIsSignOutModalOpen] = useState(false);
+  const [isSigningOut, setIsSigningOut] = useState(false);
+
   useEffect(() => {
     async function loadUser() {
       setLoading(true);
@@ -150,17 +154,22 @@ export default function AccountPage() {
   }, []);
 
   const handleSignOut = async () => {
+    setIsSigningOut(true);
     try {
       const supabase = createClient();
       if (supabase) {
         await supabase.auth.signOut();
       }
       setUser(null);
+      setIsSignOutModalOpen(false);
       router.push('/auth/login');
       router.refresh();
     } catch (err) {
       console.error('Sign out error:', err);
+      setIsSignOutModalOpen(false);
       router.push('/auth/login');
+    } finally {
+      setIsSigningOut(false);
     }
   };
 
@@ -465,7 +474,7 @@ export default function AccountPage() {
             </Link>
             <button
               type="button"
-              onClick={handleSignOut}
+              onClick={() => setIsSignOutModalOpen(true)}
               className="p-2.5 text-stone-500 dark:text-zinc-400 hover:text-red-600 dark:hover:text-red-400 rounded-xl border border-stone-200 dark:border-zinc-800 hover:border-red-300 dark:hover:border-red-900/60 transition-colors cursor-pointer"
               title="Deconectare din cont"
               aria-label="Deconectare din cont"
@@ -1271,6 +1280,60 @@ export default function AccountPage() {
           </div>
         )}
       </div>
+
+      {/* Sign Out Confirmation Modal */}
+      {isSignOutModalOpen && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="signout-dialog-title"
+          className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4 animate-in fade-in duration-150"
+          onClick={() => {
+            if (!isSigningOut) setIsSignOutModalOpen(false);
+          }}
+        >
+          <div
+            className="w-full max-w-sm bg-white dark:bg-[#1C1C1E] border border-[#D2D2D7] dark:border-white/15 rounded-2xl p-6 shadow-2xl space-y-5 animate-in zoom-in-95 duration-150"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-start gap-3.5">
+              <div className="w-10 h-10 rounded-full bg-red-500/10 text-red-600 dark:text-red-400 flex items-center justify-center flex-shrink-0">
+                <LogOut className="w-5 h-5" />
+              </div>
+              <div className="space-y-1">
+                <h2
+                  id="signout-dialog-title"
+                  className="font-sans text-lg font-semibold text-[#1D1D1F] dark:text-[#F5F5F7]"
+                >
+                  Ești sigur că vrei să te deconectezi?
+                </h2>
+                <p className="text-xs text-[#6E6E73] dark:text-[#A1A1A6] leading-relaxed">
+                  Comenzile, adresele salvate și produsele din coșul tău rămân păstrate în siguranță în cont.
+                </p>
+              </div>
+            </div>
+
+            <div className="flex items-center justify-end gap-2.5 pt-1">
+              <button
+                type="button"
+                disabled={isSigningOut}
+                onClick={() => setIsSignOutModalOpen(false)}
+                className="min-h-[42px] px-4 py-2 rounded-xl border border-[#D2D2D7] dark:border-white/15 bg-transparent hover:bg-stone-100 dark:hover:bg-white/10 text-xs font-medium text-[#1D1D1F] dark:text-[#F5F5F7] transition-colors cursor-pointer touch-manipulation"
+              >
+                Anulează
+              </button>
+              <button
+                type="button"
+                disabled={isSigningOut}
+                onClick={handleSignOut}
+                className="min-h-[42px] px-5 py-2 rounded-xl bg-red-600 hover:bg-red-700 disabled:opacity-50 text-white text-xs font-semibold transition-all active:scale-[0.98] cursor-pointer touch-manipulation flex items-center gap-2"
+              >
+                {isSigningOut ? 'Se deconectează...' : 'Deconectează-mă'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
